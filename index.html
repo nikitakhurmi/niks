@@ -107,7 +107,12 @@ function sample(){const s=blank();s.demo=true;const keep=S;S=s;let d=START;
  ['cb','ec','es'].forEach(k=>s.pyq[k]=true);s.note[d]='Example entry: Current felt slow. Redo the Kirchhoff questions.';S=keep;return s}
 let S=blank(),tab='Today',ref=null,timer;
 S=blank();
-const today=()=>{if(S.demo)return'2026-12-27';const n=new Date(),d=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);const real=d<START?START:d;if(!S.cur||(S.day?.[S.cur]?.closed&&!S.bed&&real>S.cur))S.cur=real;return S.cur};
+const today=()=>{if(S.demo)return'2026-12-27';const n=new Date(),d=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);const real=d<START?START:d;
+ if(!S.fix1&&!S.demo&&S.sess&&!S.day?.[START]?.closed){S.fix1=1;const nx='2026-12-23',early=t=>t<new Date(nx+'T06:00').getTime();
+  S.sess.forEach(x=>{if(x.d===nx&&early(x.a))x.d=START});
+  if(Date.now()<new Date(nx+'T12:00').getTime()){S.sess.forEach(x=>{if(x.d===nx)x.d=START});S.log.forEach(x=>{if(x.d===nx)x.d=START});if(S.main?.d===nx)S.main.d=START;
+   const w=S.day[nx]?.waste;if(w){S.day[START]=S.day[START]||{};S.day[START].waste=(S.day[START].waste||0)+w;delete S.day[nx].waste}S.cur=START}}
+ if(!S.cur||(S.day?.[S.cur]?.closed&&!S.bed&&real>S.cur))S.cur=real;return S.cur};
 function save(){if(S.demo)return;try{localStorage.jee=JSON.stringify(S)}catch(e){}
  clearTimeout(timer);timer=setTimeout(()=>ref&&ref.set(S).catch(()=>$('#sub').textContent='Could not save online'),500)}
 const row=(on,act,label,extra='')=>`<label class="row"><input type="checkbox" data-a="${act}" ${on?'checked':''}><span>${label}</span><small>${extra}</small></label>`;
