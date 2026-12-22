@@ -1,0 +1,219 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JEE January sprint</title>
+<meta name="claude:search" content="A study planner for JEE Main. Tick daily tasks, time study sessions, log sleep, track chapters and PYQs, compare weekly progress with the plan, and keep a diary.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0fb;--card:#fff;--ink:#191b3a;--mut:#62668a;--line:#dcdff0;--acc:#4b3fe4;--P:#1672d6;--C:#0c8f6f;--M:#c2417a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12132b;--card:#1c1e3d;--ink:#eef0ff;--mut:#a2a6cc;--line:#30335c;--acc:#9a90ff;--P:#62adff;--C:#45d0ab;--M:#ff7fb4}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12132b;--card:#1c1e3d;--ink:#eef0ff;--mut:#a2a6cc;--line:#30335c;--acc:#9a90ff;--P:#62adff;--C:#45d0ab;--M:#ff7fb4}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}
+h1,h2,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}h1{font-size:26px}h2{font-size:17px;margin-bottom:6px}.big{font-size:34px}
+nav{display:flex;gap:4px;overflow-x:auto;margin:12px 0}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px}
+nav button{white-space:nowrap}nav .on,.go{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+section{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.row span{flex:1}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}small{color:var(--mut)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+main{padding:24px 16px 96px}h1{font-size:40px;line-height:1.05;font-weight:800}.big{font-size:42px;font-weight:800}section{border-radius:22px;margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;font-size:13px;padding:9px 2px;border-radius:12px}
+#view>section:first-child{background:linear-gradient(135deg,#4b3fe4,#8b3fd0);color:#fff}#view>section:first-child small{color:#fff}#view>section:first-child .bar{background:#ffffff40}#view>section:first-child .bar i{background:#fff}
+.bar{height:12px;margin:6px 0}.row input:checked+span{opacity:.55;text-decoration:line-through}
+.slide{animation:in .28s ease-out}.back{animation-name:back}@keyframes in{from{transform:translateX(40px);opacity:0}}@keyframes back{from{transform:translateX(-40px);opacity:0}}@media(prefers-reduced-motion:reduce){.slide{animation:none}}
+.P{color:var(--P)}.C{color:var(--C)}.M{color:var(--M)}textarea{width:100%;min-height:45vh}
+.tw{padding:0 0 10px 30px}.tw div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.tw button{font-size:13px;padding:5px 9px}.ed input{font-size:14px;padding:5px 8px}.ed input[type=number]{width:90px}
+nav button{flex:1 0 auto;padding-left:8px;padding-right:8px}select{font:inherit;font-size:14px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}.day{border:2px solid var(--line);border-radius:14px;padding:6px;min-width:0}.day>button{display:block;width:100%;border:0;background:none;padding:2px;text-align:left;font-size:13px}.day span{display:block}
+.day.good{border-color:var(--C)}.day.low{border-color:#d08a00}.day.miss{border-color:var(--M)}.day.now{box-shadow:0 0 0 3px var(--acc)}.day.shut>button{opacity:.6}.day.shut>button b{text-decoration:line-through}.day.wide{grid-column:1/-1}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin:8px 0}.f label{font-size:13px}.f input{display:block;width:100%;min-width:0}
+</style>
+<main>
+<h1 id="title">Today</h1><small id="sub"></small>
+<div id="demo"></div><nav id="nav"></nav><div id="view"></div>
+</main>
+<script>
+const CH=`cb C 2 Chemical Bonding (remaining)
+ec C 2 Electrochemistry (remaining)
+at C 5.6 Atomic Structure
+so C 7.5 Solutions
+co C 7.8 Coordination Compounds
+ki C 5.5 Chemical Kinetics
+go C 6 GOC
+pb C 5.4 p-Block
+df C 6.3 d and f Block
+bi C 5.4 Biomolecules
+es P 6 Electrostatics
+cp P 2.5 Capacitors (skip if already covered)
+cu P 8.1 Current Electricity
+gr P 3.9 Gravitation
+th P 8.4 Thermal Properties
+kt P 3 KTG
+td P 8.3 Thermodynamics
+ro P 8 Ray Optics
+mo P 6 Dual Nature, Atoms, Nuclei
+sc P 4.2 Semiconductors
+em P 2.1 EM Waves
+ve M 7.2 Vectors
+3d M 5.9 3D Geometry
+mx M 6.4 Matrices
+qe M 6 Quadratic Equations
+sq M 6.7 Sequences and Series
+bn M 5.2 Binomial Theorem
+li M 5.4 Limits
+cd M 4.5 Continuity and Differentiability
+st M 3.5 Statistics
+pr M 4.9 Probability`.split('\n').map(l=>{const [id,s,h,...n]=l.split(' ');return{id,s,h:+h,n:n.join(' ')}});
+const by=Object.fromEntries(CH.map(c=>[c.id,c])),TOT=CH.reduce((a,c)=>a+c.h,0),START='2026-12-22';
+const $=s=>document.querySelector(s),r=x=>Math.round(x*10)/10,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const add=(d,n)=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const gap=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5),fmt=d=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const blank=()=>({demo:false,log:[],sl:{},sec:{},mand:{},todo:{},note:{},pyq:{},sw:0,sess:[],tw:{},st:{},day:{},exam:'2027-01-20',examT:'09:00',target:10});
+const fix=x=>Object.assign(blank(),JSON.parse(JSON.stringify(x||{})));
+function left(before){const L={};CH.forEach(c=>L[c.id]=c.h);S.log.forEach(e=>{if(!before||e.d<before)L[e.id]-=e.h});return L}
+function plan(L,day,all){
+ const skip=id=>!all&&S.st[id]==='Skipped';
+ if(day===START)return['cb','ec','es'].map(id=>({id,h:Math.min(L[id],id==='es'?2.2:2)})).filter(t=>t.h>.05&&!skip(t.id));
+ const q={P:[],C:[],M:[]},sum=s=>q[s].reduce((a,c)=>a+L[c.id],0),out=[];
+ CH.forEach(c=>L[c.id]>.05&&!skip(c.id)&&q[c.s].push(c));
+ const [a,b]=['P','C','M'].sort((x,y)=>sum(y)-sum(x));let room=10;
+ const take=(s,max)=>{for(const c of q[s]){const h=r(Math.min(L[c.id],max,room));if(h<=0)continue;out.push({id:c.id,h});L[c.id]-=h;max-=h;room-=h}};
+ take(a,10-Math.min(3.5,sum(b)));take(b,room);take(a,room);return out}
+function baseline(){const L={};CH.forEach(c=>L[c.id]=c.h);let d=START,t=0;const m={};for(let i=0;i<30;i++,d=add(d,1)){t+=plan(L,d,1).reduce((a,x)=>a+x.h,0);m[d]=Math.min(t,TOT)}return m}
+function sample(){const s=blank();s.demo=true;const keep=S;S=s;let d=START;
+ for(let i=0;i<5;i++,d=add(d,1)){plan(left(d),d).forEach((t,j)=>{if(i!==3||!j)s.log.push({d,id:t.id,h:t.h})});s.sl[d]=[7,6.5,7,5.5,7][i];s.sec[d]=[9,11,10,7,12][i]*3600;s.mand[d]=i!==3}
+ ['cb','ec','es'].forEach(k=>s.pyq[k]=true);s.note[d]='Example entry: Current felt slow. Redo the Kirchhoff questions.';S=keep;return s}
+let S=blank(),tab='Today',ref=null,timer;
+S=sample();
+const today=()=>{if(S.demo)return'2026-12-27';const n=new Date(),d=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);return d<START?START:d};
+function save(){if(S.demo)return;try{localStorage.jee=JSON.stringify(S)}catch(e){}
+ clearTimeout(timer);timer=setTimeout(()=>ref&&ref.set(S).catch(()=>$('#sub').textContent='Could not save online'),500)}
+const row=(on,act,label,extra='')=>`<label class="row"><input type="checkbox" data-a="${act}" ${on?'checked':''}><span>${label}</span><small>${extra}</small></label>`;
+const bar=p=>`<div class="bar"><i style="width:${Math.min(100,p)}%"></i></div>`;
+const hms=s=>[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
+function stats(){const d=today(),done=S.log.reduce((a,e)=>a+e.h,0),days=gap(START,d),past=S.log.filter(e=>e.d<d).reduce((a,e)=>a+e.h,0);
+ const pace=days?past/days:10,rem=Math.max(0,TOT-done),fin=rem<.1?d:pace>.1?add(d,Math.max(0,Math.ceil(rem/pace)-1)):null;return{done,rem,pace,fin}}
+// Actual study time: only recorded sessions and the general stopwatch. Estimates are never read here.
+const studied=(from,to)=>S.sess.filter(x=>x.d>=from&&x.d<=to).reduce((a,x)=>a+x.s,0)+Object.keys(S.sec).filter(k=>k>=from&&k<=to).reduce((a,k)=>a+S.sec[k],0);
+const taskSec=(id,d)=>S.sess.filter(x=>x.id===id&&(!d||x.d===d)).reduce((a,x)=>a+x.s,0);
+const dur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m||!s?`${m}m`:`${s}s`};
+const long=s=>s<60?`${Math.floor(s)} seconds`:`${Math.floor(s/60)} minute${s<120?'':'s'}`;
+const elapsed=t=>t?(t.acc+(t.on?Date.now()-t.on:0))/1000:0;
+let ed='';
+const btn=(a,id,l,c='')=>`<button class="${c}" data-a="${a}|${id}">${l}</button>`;
+const editor=id=>`<div class="ed">${S.sess.filter(x=>x.id===id).map(x=>`<div><small>${fmt(x.d)}</small><input type="number" min="0" data-u="${x.uid}" value="${r(x.s/60)}" aria-label="Minutes"><small>min</small>${btn('del',x.uid,'Delete')}</div>`).join('')}<div><input type="date" id="md" value="${today()}" max="${today()}"><input type="number" id="mm" min="1" max="1440" placeholder="Minutes">${btn('man',id,'Add time','go')}</div></div>`;
+function timerUI(id){const t=S.tw[id];
+ const b=!t?btn('tstart',id,'Start stopwatch','go'):t.stop?(elapsed(t)>=1?btn('rec',id,'+ '+long(elapsed(t)),'go'):'')+btn('reset',id,'Reset'):btn(t.on?'pause':'tstart',id,t.on?'Pause':'Resume','go')+btn('stop',id,'Stop')+btn('reset',id,'Reset');
+ return`<div class="tw"><small>Time studied: <b>${dur(taskSec(id))}</b> (today ${dur(taskSec(id,today()))})</small><div>${t?`<b data-tw="${id}">${hms(elapsed(t))}</b>`:''}${b}${btn('edit',id,ed===id?'Close':'Add / edit')}</div>${ed===id?editor(id):''}</div>`}
+const pauseAll=()=>Object.values(S.tw).forEach(t=>{if(t.on){t.acc+=Date.now()-t.on;t.on=0;t.to=Date.now()}});
+const stopGeneral=()=>{if(S.sw){S.sess.push({uid:'g'+S.sw,d:today(),id:'gen',s:Math.floor((Date.now()-S.sw)/1000),a:S.sw,b:Date.now()});S.sw=0}};
+const ST=['To Study','Ongoing','Revised','Skipped'],SUB={P:'Physics',C:'Chemistry',M:'Maths'};
+const status=(id,L)=>S.st[id]||(L[id]<.05?'Revised':L[id]<by[id].h-.05||taskSec(id)?'Ongoing':'To Study');
+const stSel=(id,L)=>`<select data-st="${id}" aria-label="Status of ${by[id].n}">${ST.map(s=>`<option ${s===status(id,L)?'selected':''}>${s}</option>`).join('')}</select>`;
+function setStatus(id,v){S.log=S.log.filter(x=>!(x.id===id&&x.via==='st'));const L=left();if(v==='Revised'&&L[id]>=.05)S.log.push({d:today(),id,h:r(L[id]),via:'st'});S.st[id]=v}
+function syllabus(){const L=left();return Object.keys(SUB).map(s=>{const l=CH.filter(c=>c.s===s),n=v=>l.filter(c=>status(c.id,L)===v).length;
+ return`<section><h2 class="${s}">${SUB[s]}: ${l.length} chapters</h2><small>${n('Revised')} completed, ${n('Ongoing')} ongoing, ${n('To Study')} pending, ${n('Skipped')} skipped</small>${l.map(c=>`<div class="row"><span>${c.n}</span>${stSel(c.id,L)}</div>`).join('')}</section>`}).join('')}
+const examAt=()=>new Date(S.exam+'T'+(S.examT||'09:00'));
+function countdown(){const m=Math.floor((examAt()-Date.now())/6e4);return m<=0?'Exam time has arrived':`${Math.floor(m/1440)} days, ${Math.floor(m%1440/60)} hours, ${m%60} minutes to JEE Main`}
+const examView=()=>`<section><h2>Exam Date Settings</h2><div class="f"><label>Exam date<input type="date" id="xd" min="${START}" value="${S.exam}"></label><label>Start time<input type="time" id="xt" value="${S.examT}"></label></div><button class="go" data-a="exam">Save exam date</button><p class="cd">${countdown()}</p><small>Changing the date keeps all your recorded data.</small></section>`;
+const clk=t=>t?new Date(t).toTimeString().slice(0,5):'';
+function info(d){const e=S.day[d]||{},l=S.sess.filter(x=>x.d===d&&x.a),s=studied(d,d),t=e.target??S.target;
+ return{e,s,t,w:e.waste||0,start:e.start||clk(l.length&&Math.min(...l.map(x=>x.a))),end:e.end||clk(l.length&&Math.max(...l.map(x=>x.b))),n:e.n??l.length,hit:t>0&&s>=t*3600}}
+let open='';
+function calendar(){const now=today(),days=[];for(let d=START;d<=S.exam;d=add(d,1))days.push(d);
+ const rec=[...new Set([...S.sess.map(x=>x.d),...Object.keys(S.sec),...Object.keys(S.day)])].filter(d=>d>=START&&d<=now),all=rec.map(d=>({d,...info(d)}));
+ const tot=studied(START,now),best=all.reduce((a,x)=>x.s>(a?.s||0)?x:a,null),el=gap(START,now)+(studied(now,now)?1:0);
+ const stat=(v,l)=>`<div><b>${v}</b><br><small>${l}</small></div>`;
+ let cum=0;
+ return`<section><div class="grid">${stat(dur(tot),'actual study')+stat(dur(all.reduce((a,x)=>a+x.w,0)*60),'wasted')+stat(dur(el?tot/el:0),'average per day')+stat(best?fmt(best.d)+', '+dur(best.s):'–','best day')+stat(Math.max(0,gap(now,S.exam)),'days remaining')+stat(all.filter(x=>x.e.closed).length,'days closed')+stat(all.filter(x=>x.hit).length,'targets hit')}</div></section>
+ <section><h2>${fmt(START)} to ${fmt(S.exam)}</h2><label><small>Usual daily target (hours) </small><input type="number" id="tg" min="0" max="24" step="0.5" value="${S.target}" style="width:80px"></label> <button data-a="tg">Save</button><div class="cal">${days.map(d=>{const x=info(d),past=d<now;cum+=x.s;
+ const k=d>now?'':x.hit?'good':x.s?'low':past?'miss':'';
+ const label={good:'✓ Target hit',low:'✗ Below target',miss:'✗ Missed'}[k]||(d===now?'Today, in progress':'Upcoming');
+ return`<div class="day ${k} ${d===now?'now':''} ${x.e.closed?'shut':''} ${d===open?'wide':''}"><button data-a="day|${d}"><b>${new Date(d+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})} ${fmt(d)}${x.e.closed?' ✔':''}</b><span>Studied ${dur(x.s)} of ${x.t}h</span><span>Wasted ${dur(x.w*60)}</span><span>${x.start||'–'} to ${x.end||'–'}, sessions: ${x.n}</span><span>${label}</span>${d<=now?`<span>Running total ${dur(cum)}</span>`:''}</button>${d===open?dayForm(d,x,now):''}</div>`}).join('')}</div></section>`}
+function dayForm(d,x,now){const f=(id,l,type,v,more='')=>`<label>${l}<input id="${id}" type="${type}" value="${v}" ${more}></label>`,extra=S.sess.find(y=>y.uid==='cal'+d);
+ const target=f('dt','Target (hours)','number',x.t,'min="0" max="24" step="0.5"');
+ if(d>now)return`<div class="f">${target}</div><button class="go" data-a="dsave|${d}">Save day</button>`;
+ return`<small>Timed and task entries: ${dur(x.s-(extra?.s||0))}. Add only study not already counted.</small><div class="f">${f('dx','Extra study (minutes)','number',extra?r(extra.s/60):'','min="0" max="1440"')+f('wh','Wasted hours','number',Math.floor(x.w/60)||'','min="0" max="24"')+f('wm','Wasted minutes','number',x.w%60||'','min="0" max="59"')+f('ds','Started','time',x.start)+f('de','Finished','time',x.end)+f('dn','Sessions','number',x.n,'min="0"')+target}</div><button class="go" data-a="dsave|${d}">Save day</button> ${d<now?`<button data-a="close|${d}">${x.e.closed?'Reopen day':'Close day ✔'}</button>`:''}`}
+function saveDay(d){const x=info(d),e=S.day[d]=S.day[d]||{},v=i=>$('#'+i)?.value??'';
+ if(v('dt')!==''&&+v('dt')!==x.t)e.target=+v('dt');
+ if(d>today())return;
+ e.waste=Math.min(1440,(+v('wh')||0)*60+(+v('wm')||0));
+ if(v('ds')!==x.start)e.start=v('ds');if(v('de')!==x.end)e.end=v('de');
+ if(v('dn')!==''&&+v('dn')!==x.n)e.n=+v('dn');
+ S.sess=S.sess.filter(y=>y.uid!=='cal'+d);const m=+v('dx');if(m>0)S.sess.push({uid:'cal'+d,d,id:'cal',s:Math.round(Math.min(m,1440)*60)})}
+function todayTasks(){const d=today();return plan(left(d),d)}
+const TABS=['Today','Chapters','Syllabus','Calendar','Week','PYQs','Notes','Exam'];
+function render(){
+ const d=today(),x=stats(),B=baseline();
+ $('#sub').innerHTML=`${fmt(d)}. Finish all lectures by 10 Jan.<br><span class="cd">${countdown()}</span>`;
+ $('#demo').innerHTML=S.demo?'<section>You are seeing example data. Nothing here is saved.<br><button class="go" data-a="start">Start tracking</button></section>':'';
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab|${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
+ let h=`<section><div class="big">${Math.round(x.done/TOT*100)}% covered</div>${bar(x.done/TOT*100)}<small>${r(x.done)} lecture h covered, ${r(x.rem)} left (estimates). ${x.fin?`At ${r(x.pace)} lecture h a day you finish on ${fmt(x.fin)}${x.fin>'2027-01-10'?', which is LATE':''}.`:'No pace yet: tick some lectures.'}</small></section>`;
+ if(tab==='Today'){
+  const T=todayTasks(),ok=t=>S.log.some(e=>e.d===d&&e.id===t.id);
+  let streak=0,k=S.mand[d]?d:add(d,-1);while(S.mand[k]){streak++;k=add(k,-1)}
+  h+=`<section><div class="grid"><div><div class="big">${streak}</div><small>day streak</small></div><div><div class="big">${dur(studied(d,d))}</div><small>studied today</small></div><div><div class="big">${S.sl[d]??'–'}</div><small>hours slept</small></div></div></section>
+  <section><h2>Actual study time</h2><div class="grid">${[['Today',d,d],['This week',add(START,Math.floor(gap(START,d)/7)*7),d],['Total','0000','9999']].map(([l,a,b])=>`<div><b>${dur(studied(a,b))}</b><br><small>${l}</small></div>`).join('')}</div></section>
+  <section><h2>Mandatory today</h2>${T.map(t=>row(ok(t),'task|'+t.id+'|'+t.h,`<b class="${by[t.id].s}">${by[t.id].n}</b>`,'Estimated '+t.h+' h')+timerUI(t.id)).join('')}${row((S.pyq['day'+d]),'pyq|day'+d,'Solve PYQs on today’s topics and redo mistakes')}${timerUI('pyq')}</section>
+  <section><h2>My to-dos</h2>${(S.todo[d]||[]).map((t,i)=>row(t.done,'todo|'+i,esc(t.t))).join('')}<div class="row"><span><input id="new" placeholder="Add a to-do" style="width:100%"></span><button data-a="addtodo">Add</button></div></section>
+  <section><h2>Stopwatch</h2><div class="big" id="clock">${hms(S.sw?(Date.now()-S.sw)/1000:0)}</div><button class="go" data-a="sw">${S.sw?'Stop and add to today':'Start studying'}</button></section>
+  <section><h2>Sleep last night</h2><input type="number" id="sleep" min="0" max="16" step="0.5" value="${S.sl[d]??''}" placeholder="Hours"> <button data-a="sleep">Save sleep</button></section>`}
+ if(tab==='Chapters'){const L=left();h+=['P','C','M'].map(s=>`<section><h2 class="${s}">${{P:'Physics',C:'Chemistry',M:'Maths'}[s]}</h2>${CH.filter(c=>c.s===s).map(c=>row(L[c.id]<.05,'ch|'+c.id,c.n+bar((c.h-L[c.id])/c.h*100),r(Math.max(0,L[c.id]))+' h left')+`<div class="tw">${stSel(c.id,L)}</div>`+timerUI(c.id)).join('')}</section>`).join('')}
+ if(tab==='Week'){const w=Math.floor(gap(START,d)/7),days=[...Array(7)].map((_,i)=>add(START,w*7+i));
+  const act=k=>S.log.filter(e=>e.d<=k).reduce((a,e)=>a+e.h,0),diff=act(d)-B[d];
+  h+=`<section><h2>Studied this week</h2><div class="big">${dur(studied(days[0],days[6]))}</div></section><section><h2>Expected vs you</h2><p>${diff>=0?r(diff)+' h ahead of':r(-diff)+' h behind'} plan by tonight.</p>${days.map(k=>`<div class="row"><span><b>${fmt(k)}</b>${bar((B[k]||TOT)/TOT*100)}<small>Plan ${r(B[k]||TOT)} lecture h</small>${k<=d?bar(act(k)/TOT*100)+`<small>Covered ${r(act(k))} lecture h. Actually studied ${dur(studied(k,k))}, sleep ${S.sl[k]??'–'}</small>`:''}</span></div>`).join('')}</section>`}
+ if(tab==='PYQs')h+=`<section><h2>PYQs done</h2>${[...CH,{id:'mole',s:'C',n:'Mole Concept'},{id:'per',s:'C',n:'Periodic Table'},{id:'det',s:'M',n:'Determinants'},{id:'vec',s:'P',n:'Basic Maths and Vectors'}].map(c=>row(S.pyq[c.id],'pyq|'+c.id,`<span class="${c.s}">${c.n.replace(/ \(.*/,'')}</span>`)).join('')}</section>`;
+ if(tab==='Notes')h+=`<section><h2>Diary, ${fmt(d)}</h2><textarea id="note" placeholder="What happened today?">${esc(S.note[d]||'')}</textarea></section>${Object.keys(S.note).filter(k=>k!==d&&S.note[k]).sort().reverse().map(k=>`<section><h2>${fmt(k)}</h2><div style="white-space:pre-wrap">${esc(S.note[k])}</div></section>`).join('')}`;
+ if(tab==='Syllabus')h+=syllabus();
+ if(tab==='Calendar')h=calendar();
+ if(tab==='Exam')h+=examView();
+ $('#view').innerHTML=h;$('#title').textContent={Syllabus:'My selected chapters',Calendar:'Countdown calendar',Exam:'Exam date',Week:'Weekly review',PYQs:'PYQ checklist',Notes:'My diary'}[tab]||tab}
+
+function go(t){const v=$('#view'),back=TABS.indexOf(t)<TABS.indexOf(tab);if(t===tab)return;tab=t;render();v.className='';void v.offsetWidth;v.className=back?'slide back':'slide';scrollTo(0,0)}
+let tx,ty;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty,n=TABS[TABS.indexOf(tab)+(x<0?1:-1)];if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y)&&n)go(n)},{passive:true});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const [a,k,v]=el.dataset.a.split('|'),d=today();
+ if(a==='tab'){go(k);return}
+ else if(a==='start'){S=blank();save()}
+ else if(a==='day'){open=open===k?'':k}
+ else if(a==='edit'){if(S.demo){S=blank()}ed=ed===k?'':k}
+ else{
+  if(S.demo&&['exam','tg','dsave','close'].includes(a)){const keep={};document.querySelectorAll('#view input').forEach(i=>keep[i.id]=i.value);S=blank();render();for(const i in keep)if(i&&$('#'+i))$('#'+i).value=keep[i]}
+  if(a==='exam'){const v=$('#xd').value;if(v>=START&&v<'2028'){S.exam=v;S.examT=$('#xt').value||'09:00'}}
+  if(a==='tg'){const n=parseFloat($('#tg').value);if(n>=0&&n<=24){for(let q=START;q<today();q=add(q,1))(S.day[q]=S.day[q]||{}).target??=S.target;S.target=n}}
+  if(a==='dsave')saveDay(k);
+  if(a==='close')(S.day[k]=S.day[k]||{}).closed=!S.day[k]?.closed;
+  if(a==='task'||a==='ch')delete S.st[k];
+  if(S.demo&&['tstart','man','sw'].includes(a)){const m=$('#mm')?.value,md=$('#md')?.value;S=blank();render();if(m)$('#mm').value=m;if(md)$('#md').value=md}
+  if(a==='tstart'){stopGeneral();pauseAll();const t=S.tw[k]||(S.tw[k]={uid:Date.now().toString(36)+Math.random().toString(36).slice(2),d,acc:0,on:0});t.on=Date.now();t.from=t.from||t.on}
+  if(a==='pause'||a==='stop'){const t=S.tw[k];if(t){if(t.on){t.acc+=Date.now()-t.on;t.on=0;t.to=Date.now()}if(a==='stop')t.stop=true}}
+  if(a==='reset')delete S.tw[k];
+  if(a==='rec'){const t=S.tw[k];if(t&&!S.sess.some(x=>x.uid===t.uid))S.sess.push({uid:t.uid,d:t.d,id:k,s:Math.floor(elapsed(t)),a:t.from,b:t.to});delete S.tw[k]}
+  if(a==='man'){const n=parseFloat($('#mm').value),md=$('#md').value||d;if(n>0&&n<=1440&&md<=d)S.sess.push({uid:'m'+Date.now().toString(36),d:md,id:k,s:Math.round(n*60)})}
+  if(a==='del')S.sess=S.sess.filter(x=>x.uid!==k);
+  if(a==='sw'&&!S.sw)pauseAll();
+  if(a==='task'){const had=S.log.some(x=>x.d===d&&x.id===k);S.log=S.log.filter(x=>!(x.d===d&&x.id===k));if(!had)S.log.push({d,id:k,h:+v})}
+  if(a==='ch'){const L=left();if(L[k]<.05)S.log=S.log.filter(x=>x.id!==k);else S.log.push({d,id:k,h:r(L[k])})}
+  if(a==='pyq')S.pyq[k]=!S.pyq[k];
+  if(a==='todo')S.todo[d][+k].done=!S.todo[d][+k].done;
+  if(a==='addtodo'){const t=$('#new').value.trim();if(t)(S.todo[d]=S.todo[d]||[]).push({t,done:false})}
+  if(a==='sleep'){const n=parseFloat($('#sleep').value);if(n>=0&&n<=16)S.sl[d]=n}
+  if(a==='sw'){if(S.sw)stopGeneral();else S.sw=Date.now()}
+  if(['task','ch','pyq'].includes(a))S.mand[d]=todayTasks().every(t=>S.log.some(x=>x.d===d&&x.id===t.id))&&!!S.pyq['day'+d];
+  save()}
+ render()});
+document.addEventListener('change',e=>{const c=e.target.dataset.st;if(c){const v=e.target.value;if(S.demo)S=blank();setStatus(c,v);save();render();return}const u=e.target.dataset.u;if(!u)return;const x=S.sess.find(x=>x.uid===u),n=parseFloat(e.target.value);if(x&&n>=0&&n<=1440){x.s=Math.round(n*60);save()}render()});
+addEventListener('storage',e=>{if(e.key==='jee'&&e.newValue){S=fix(JSON.parse(e.newValue));render()}});
+document.addEventListener('input',e=>{if(e.target.id==='note'){S.note[today()]=e.target.value;save()}});
+setInterval(()=>{document.querySelectorAll('.cd').forEach(el=>el.textContent=countdown());document.querySelectorAll('[data-tw]').forEach(el=>{const t=S.tw[el.dataset.tw];if(t)el.textContent=hms(elapsed(t))});const c=$('#clock');if(c&&S.sw)c.textContent=hms((Date.now()-S.sw)/1000)},1000);
+render();
+(async()=>{const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
+ if(db&&id){const doc=db.doc(`data/users/${id}/state`);
+  doc.onSnapshot(s=>{if(s.exists){S=fix(s.data());ref=doc;if(!/TEXTAREA|INPUT/.test(document.activeElement.tagName)||document.activeElement.type==='checkbox')render()}
+   else if(!s.metadata?.fromCache){ref=doc;if(!S.demo)save()}},()=>$('#sub').textContent='Could not load saved data')}
+ else try{if(localStorage.jee){S=fix(JSON.parse(localStorage.jee));render()}}catch(e){}})();
+</script>
