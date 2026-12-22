@@ -22,7 +22,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 main{padding:24px 16px 96px}h1{font-size:40px;line-height:1.05;font-weight:800}.big{font-size:42px;font-weight:800}section{border-radius:22px;margin-top:12px}
 nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1;border:0;font-size:13px;padding:9px 2px;border-radius:12px}
-#view>section:first-child{background:linear-gradient(135deg,#4b3fe4,#8b3fd0);color:#fff}#view>section:first-child small{color:#fff}#view>section:first-child .bar{background:#ffffff40}#view>section:first-child .bar i{background:#fff}
+:is(#view,#dash)>section:first-child{background:linear-gradient(135deg,#4b3fe4,#8b3fd0);color:#fff}:is(#view,#dash)>section:first-child small{color:#fff}:is(#view,#dash)>section:first-child .bar{background:#ffffff40}:is(#view,#dash)>section:first-child .bar i{background:#fff}
 .bar{height:12px;margin:6px 0}.row input:checked+span{opacity:.55;text-decoration:line-through}
 .slide{animation:in .28s ease-out}.back{animation-name:back}@keyframes in{from{transform:translateX(40px);opacity:0}}@keyframes back{from{transform:translateX(-40px);opacity:0}}@media(prefers-reduced-motion:reduce){.slide{animation:none}}
 .P{color:var(--P)}.C{color:var(--C)}.M{color:var(--M)}textarea{width:100%;min-height:45vh}
@@ -32,8 +32,26 @@ nav button{flex:1 0 auto;padding-left:8px;padding-right:8px}select{font:inherit;
 .day.good{border-color:var(--C)}.day.low{border-color:#d08a00}.day.miss{border-color:var(--M)}.day.now{box-shadow:0 0 0 3px var(--acc)}.day.shut>button{opacity:.6}.day.shut>button b{text-decoration:line-through}.day.wide{grid-column:1/-1}
 .f{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin:8px 0}.f label{font-size:13px}.f input{display:block;width:100%;min-width:0}
 </style>
+<style>.two{display:grid;grid-template-columns:1fr 1fr;margin:14px 0}.two b{display:block;font-size:26px}.mc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.mc i{font-style:normal;background:var(--bg);border-radius:8px;padding:8px 0}.mc i.now{background:#3b63e0;color:#fff}
+#night{position:fixed;inset:0;z-index:20;overflow:auto;background:linear-gradient(#0d1033,#2b2060);color:#fff;text-align:center;padding:40px 20px}#night button{color:#111;background:#fff}.moon{font-size:48px}.zz{font-size:28px;animation:f 2s ease-in-out infinite alternate}@keyframes f{to{transform:translateY(-10px)}}
+body{background:radial-gradient(90% 40% at 0 0,#8b7bff38,transparent),radial-gradient(80% 40% at 100% 20%,#ff7fb42b,transparent),var(--bg);background-attachment:fixed;min-height:100vh}
+section{border:1px solid var(--line);box-shadow:0 10px 30px -18px #2a208066}
+:is(#view,#dash)>section:first-child{background:linear-gradient(135deg,#3527c9,#7b35c4 60%,#c2417a);border:0}
+button{cursor:pointer;font-weight:600}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.timers select{width:100%}.face{border-radius:18px;padding:16px;margin-top:10px;text-align:center;color:#fff}
+.face span,.face small{display:block;color:#fff}.face b{display:block;font-size:52px;line-height:1.15;font-variant-numeric:tabular-nums}
+.face button{background:#fff;color:#191b3a;border:0;padding:9px 18px}
+.study{background:linear-gradient(135deg,#08755c,#1672d6)}.waste{background:linear-gradient(135deg,#a8285f,#c8491f)}
+.face.live{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
+.done{width:100%;margin-top:14px;padding:14px;background:var(--ink);color:var(--bg);border:0}
+.wk.now{background:#8b7bff1f;border-radius:12px;padding:8px}.wk .plan{opacity:.45}.wk em{font-style:normal;color:var(--M);font-weight:600}
+.report{margin:18px auto;max-width:360px;padding:18px;border-radius:22px;background:#ffffff1a}.report span{display:block}.report b{display:block;font-size:56px;color:#ff9fc4}
+
+#dl{float:right;text-align:right;margin-left:12px}#dl b{display:block;font-size:72px;line-height:1;font-weight:800;color:var(--acc)}#dl span{color:var(--mut)}
+.todo small{display:block}.ct{font-variant-numeric:tabular-nums;color:var(--ink)}.rec{border-top:1px solid var(--line);padding:10px 0}.rec>div{display:flex;justify-content:space-between;gap:8px}.rec table{width:100%;border-collapse:collapse;font-size:14px}.rec td{padding:2px 0}.rec td+td{text-align:right}
+</style>
 <main>
-<h1 id="title">Today</h1><small id="sub"></small>
+<div id="dl"></div><h1 id="title">Today</h1><small id="sub"></small>
 <div id="demo"></div><nav id="nav"></nav><div id="view"></div>
 </main>
 <script>
@@ -88,7 +106,7 @@ function sample(){const s=blank();s.demo=true;const keep=S;S=s;let d=START;
  for(let i=0;i<5;i++,d=add(d,1)){plan(left(d),d).forEach((t,j)=>{if(i!==3||!j)s.log.push({d,id:t.id,h:t.h})});s.sl[d]=[7,6.5,7,5.5,7][i];s.sec[d]=[9,11,10,7,12][i]*3600;s.mand[d]=i!==3}
  ['cb','ec','es'].forEach(k=>s.pyq[k]=true);s.note[d]='Example entry: Current felt slow. Redo the Kirchhoff questions.';S=keep;return s}
 let S=blank(),tab='Today',ref=null,timer;
-S=sample();
+S=blank();
 const today=()=>{if(S.demo)return'2026-12-27';const n=new Date(),d=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);return d<START?START:d};
 function save(){if(S.demo)return;try{localStorage.jee=JSON.stringify(S)}catch(e){}
  clearTimeout(timer);timer=setTimeout(()=>ref&&ref.set(S).catch(()=>$('#sub').textContent='Could not save online'),500)}
@@ -149,9 +167,9 @@ function todayTasks(){const d=today();return plan(left(d),d)}
 const TABS=['Today','Chapters','Syllabus','Calendar','Week','PYQs','Notes','Exam'];
 function render(){
  const d=today(),x=stats(),B=baseline();
- $('#sub').innerHTML=`${fmt(d)}. Finish all lectures by 10 Jan.<br><span class="cd">${countdown()}</span>`;
+ $('#dl').innerHTML=tab==='Today'?`<b>${daysLeft()}</b><span>days left</span>`:'';$('#sub').innerHTML=`${fmt(d)}. Finish all lectures by 10 Jan.<br><span class="cd">${countdown()}</span>`;
  $('#demo').innerHTML=S.demo?'<section>You are seeing example data. Nothing here is saved.<br><button class="go" data-a="start">Start tracking</button></section>':'';
- $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab|${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab|${t}" class="${t===tab?'on':''}">${t==='Notes'?'My notes':t}</button>`).join('');
  let h=`<section><div class="big">${Math.round(x.done/TOT*100)}% covered</div>${bar(x.done/TOT*100)}<small>${r(x.done)} lecture h covered, ${r(x.rem)} left (estimates). ${x.fin?`At ${r(x.pace)} lecture h a day you finish on ${fmt(x.fin)}${x.fin>'2027-01-10'?', which is LATE':''}.`:'No pace yet: tick some lectures.'}</small></section>`;
  if(tab==='Today'){
   const T=todayTasks(),ok=t=>S.log.some(e=>e.d===d&&e.id===t.id);
@@ -167,7 +185,7 @@ function render(){
   const act=k=>S.log.filter(e=>e.d<=k).reduce((a,e)=>a+e.h,0),diff=act(d)-B[d];
   h+=`<section><h2>Studied this week</h2><div class="big">${dur(studied(days[0],days[6]))}</div></section><section><h2>Expected vs you</h2><p>${diff>=0?r(diff)+' h ahead of':r(-diff)+' h behind'} plan by tonight.</p>${days.map(k=>`<div class="row"><span><b>${fmt(k)}</b>${bar((B[k]||TOT)/TOT*100)}<small>Plan ${r(B[k]||TOT)} lecture h</small>${k<=d?bar(act(k)/TOT*100)+`<small>Covered ${r(act(k))} lecture h. Actually studied ${dur(studied(k,k))}, sleep ${S.sl[k]??'–'}</small>`:''}</span></div>`).join('')}</section>`}
  if(tab==='PYQs')h+=`<section><h2>PYQs done</h2>${[...CH,{id:'mole',s:'C',n:'Mole Concept'},{id:'per',s:'C',n:'Periodic Table'},{id:'det',s:'M',n:'Determinants'},{id:'vec',s:'P',n:'Basic Maths and Vectors'}].map(c=>row(S.pyq[c.id],'pyq|'+c.id,`<span class="${c.s}">${c.n.replace(/ \(.*/,'')}</span>`)).join('')}</section>`;
- if(tab==='Notes')h+=`<section><h2>Diary, ${fmt(d)}</h2><textarea id="note" placeholder="What happened today?">${esc(S.note[d]||'')}</textarea></section>${Object.keys(S.note).filter(k=>k!==d&&S.note[k]).sort().reverse().map(k=>`<section><h2>${fmt(k)}</h2><div style="white-space:pre-wrap">${esc(S.note[k])}</div></section>`).join('')}`;
+ if(tab==='Notes')h+=`<section><h2>My notes, ${fmt(d)}</h2><textarea id="note" placeholder="What happened today?">${esc(S.note[d]||'')}</textarea></section>${Object.keys(S.note).filter(k=>k!==d&&S.note[k]).sort().reverse().map(k=>`<section><h2>${fmt(k)}</h2><div style="white-space:pre-wrap">${esc(S.note[k])}</div></section>`).join('')}`;
  if(tab==='Syllabus')h+=syllabus();
  if(tab==='Calendar')h=calendar();
  if(tab==='Exam')h+=examView();
@@ -210,10 +228,101 @@ document.addEventListener('change',e=>{const c=e.target.dataset.st;if(c){const v
 addEventListener('storage',e=>{if(e.key==='jee'&&e.newValue){S=fix(JSON.parse(e.newValue));render()}});
 document.addEventListener('input',e=>{if(e.target.id==='note'){S.note[today()]=e.target.value;save()}});
 setInterval(()=>{document.querySelectorAll('.cd').forEach(el=>el.textContent=countdown());document.querySelectorAll('[data-tw]').forEach(el=>{const t=S.tw[el.dataset.tw];if(t)el.textContent=hms(elapsed(t))});const c=$('#clock');if(c&&S.sw)c.textContent=hms((Date.now()-S.sw)/1000)},1000);
+// ---- v2: own estimates, one main timer, waste timer, plan, sleep screen ----
+TABS.splice(0,TABS.length,'Today','Plan','Calendar','Week','PYQs','Notes','Exam');
+const Q=['Small steps, done daily, beat big plans left for tomorrow.','Rest is part of the work. Come back sharp.','You do not need a perfect day, just an honest one.','One chapter at a time. That is how the list ends.'];
+let sel='';
+function ensure(){S.custom=S.custom||[];S.custom.forEach(c=>{if(!by[c.id]){const o={...c,h:0};CH.push(o);by[o.id]=o}});if(!S.plan){const L=left();S.plan=CH.filter(c=>L[c.id]>.05).map(c=>c.id)}S.plan=S.plan.filter(i=>by[i]);S.est=S.est||{};S.pick=S.pick||{};S.n=S.n||2}
+const isDone=id=>S.log.some(e=>e.id===id&&(e.d<today()||e.d===today()));
+const finished=id=>left()[id]<.05&&by[id].h?true:S.log.some(e=>e.id===id&&(e.h===0||e.full));
+function todayTasks(){ensure();return(S.pick[today()]||[]).filter(i=>by[i]).map(id=>({id,h:0}))}
+const chSec=(id,d)=>taskSec(id,d)+(S.main?.m==='study'&&S.main.id===id&&(!d||S.main.d===d)?run('study'):0);
+const ct=(id,d='')=>`<b class="ct" data-ct="${id}|${d}">${dur(chSec(id,d))}</b>`;
+function todoCard(){const d=today(),T=todayTasks(),open=!S.day[d]?.closed,have=T.map(t=>t.id);
+ const line=(id,first,x)=>`<div class="row todo">${first}<span>${x}<small>Today ${ct(id,d)}, all days ${ct(id)}${S.est[id]?', estimate '+S.est[id]+' h':''}</small></span>`;
+ return`<section><h2>To do today</h2>${T.map(({id})=>line(id,`<input type="checkbox" data-x="done|${id}" aria-label="Done" ${S.log.some(e=>e.d===d&&e.id===id)?'checked':''}>`,`<b class="${by[id].s}">${by[id].n}</b>`)+(open?xb('go|'+id,'▶'):'')+xb('unpick|'+id,'✕')+'</div>').join('')||'<p>Pick the chapters you want to study today.</p>'}
+ <div class="row"><select id="addch" style="flex:1;min-width:0">${CH.filter(c=>!have.includes(c.id)).map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select>${xb('pick','Add','go')}</div>
+ ${T.length?'':xb('suggest','Add the next ones from my plan')}
+ ${line('pyq','','PYQ practice')}</div>${row(S.pyq['day'+d],'pyq|day'+d,'Solve today’s PYQs and redo mistakes')}</section>`}
+function record(){const ids=[...new Set([...S.sess.map(x=>x.id),...(S.main?.m==='study'?[S.main.id]:[])])];
+ return`<section><h2>Study record</h2>${ids.map(id=>{const ds=[...new Set([...S.sess.filter(x=>x.id===id).map(x=>x.d),...(S.main?.m==='study'&&S.main.id===id?[S.main.d]:[])])].sort();
+ return`<div class="rec"><div><b class="${by[id]?.s||''}">${name(id)}</b>${ct(id)}</div><small>${ds.length} day${ds.length>1?'s':''}${S.est[id]?', estimate '+S.est[id]+' h':''}</small><table>${ds.map(k=>`<tr><td>${fmt(k)}</td><td>${ct(id,k)}</td></tr>`).join('')}</table></div>`}).join('')||'<p>Start the stopwatch on a chapter and its time and days appear here.</p>'}</section>`}
+const day=d=>S.day[d]=S.day[d]||{};
+const run=m=>S.main&&S.main.m===m?(Date.now()-S.main.t)/1000:0;
+const stu=()=>studied(today(),today())+run('study');
+const was=()=>(S.day[today()]?.waste||0)*60+run('waste');
+function commit(){const x=S.main;if(!x)return;const s=(Date.now()-x.t)/1000;if(x.m==='study')S.sess.push({uid:'x'+x.t,d:x.d,id:x.id,s:Math.floor(s),a:x.t,b:Date.now()});if(x.m==='waste'){const e=day(x.d);e.waste=(e.waste||0)+s/60}S.main=null}
+const to=(m,id)=>{commit();S.main=m?{m,id,d:today(),t:Date.now()}:null};
+const name=id=>by[id]?by[id].n:'PYQ practice';
+const xb=(a,l,c='')=>`<button class="${c}" data-x="${a}">${l}</button>`;
+function timerCard(){const d=today(),T=todayTasks(),m=S.main?.m,cur=S.main?.id||sel||T[0]?.id||'pyq';sel=cur;
+ if(S.day[d]?.closed)return`<section><h2>Done for the day</h2><p>Studied <b>${dur(stu())}</b>, wasted <b>${dur(was())}</b>.</p>${xb('reopen','Reopen today')}</section>`;
+ return`<section class="timers"><h2>Stopwatches</h2><select id="pick">${[...T.map(t=>t.id),'pyq'].map(i=>`<option value="${i}" ${i===cur?'selected':''}>${name(i)}</option>`).join('')}</select>
+ <div class="face study ${m==='study'?'live':''}"><span>Studied today</span><b id="mt">${hms(stu())}</b>${m==='study'?xb('stop','Pause studying'):xb('study',m?'Resume studying':'Start studying')}</div>
+ <div class="face waste ${m==='waste'?'live':''}"><span>Time wasted today</span><b id="wm">${hms(was())}</b>${m==='waste'?xb('wpause','Pause waste timer'):m==='paused'?xb('wgo','Resume waste timer'):`<small>${m==='study'?'Starts when you pause studying':'Waiting for your first pause'}</small>`}</div>
+ ${xb('sleep','😴 Done for the day','done')}</section>`}
+const daysLeft=()=>Math.max(0,Math.floor((examAt()-Date.now())/864e5));
+function countCard(){const d=today(),mo=d.slice(0,7),first=(new Date(mo+'-01T12:00Z').getUTCDay()+6)%7,len=new Date(Date.UTC(+mo.slice(0,4),+mo.slice(5),0)).getUTCDate();
+ return`<section class="cc"><h2>JEE MAIN COUNTDOWN</h2><div class="big">${daysLeft()} days</div><small>${fmt(d)} to ${fmt(S.exam)}</small><div class="two"><div><small>Actual study</small><b id="st" style="color:#4caf50">${dur(stu())}</b></div><div><small>Time wasted</small><b id="wt">${dur(was())}</b></div></div><h2>${new Date(d+'T12:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</h2><div class="mc">${[...'MTWTFSS'].map(x=>`<small>${x}</small>`).join('')}${'<span></span>'.repeat(first)}${[...Array(len)].map((_,i)=>`<i class="${i+1===+d.slice(8)?'now':''}">${i+1}</i>`).join('')}</div></section>`}
+function dash(){const d=today(),ids=new Set();let done=0,past=0;
+ S.log.forEach(e=>{const h=e.h||(by[e.id]&&!ids.has(e.id)?by[e.id].h:0);if(!e.h)ids.add(e.id);done+=h;if(e.d<d)past+=h});done=Math.min(TOT,done);
+ const days=gap(START,d),pace=days?past/days:10,rem=TOT-done,fin=rem<.1?d:pace>.1?add(d,Math.max(0,Math.ceil(rem/pace)-1)):null;
+ const on=k=>S.mand[k]||S.log.some(e=>e.d===k&&e.via!=='st');let n=0,k=on(d)?d:add(d,-1);while(on(k)){n++;k=add(k,-1)}
+ const ws=add(START,Math.floor(gap(START,d)/7)*7),big=(v,l)=>`<div><div class="big">${v}</div><small>${l}</small></div>`;
+ return`<section><div class="big">${Math.round(done/TOT*100)}% covered</div><div class="bar"><i style="width:${done/TOT*100}%"></i></div><small>${r(done)} lecture h covered, ${r(rem)} left (estimates). ${fin?`At ${r(pace)} lecture h a day you finish on ${fmt(fin)}${fin>'2027-01-10'?', which is late':''}.`:'No pace yet: tick a chapter.'}</small></section>
+ <section><div class="grid">${big(n,'day streak')+big(dur(stu()),'studied today')+big(S.sl[d]??'–','hours slept')}</div></section>
+ <section><h2>Actual study time</h2><div class="grid">${[['Today',stu()],['This week',studied(ws,d)+run('study')],['Total',studied('0000','9999')+run('study')]].map(([l,v])=>`<div><b>${dur(v)}</b><br><small>${l}</small></div>`).join('')}</div></section>`}
+function planView(){const inp=id=>`<input type="number" min="0" step="0.5" data-est="${id}" value="${S.est[id]??''}" placeholder="hrs" style="width:70px">`;
+ const out=CH.filter(c=>!S.plan.includes(c.id));
+ return`<section><h2>My plan, in order</h2><small>Used to suggest chapters for your day. Type your own estimate in hours.</small><p>Chapters per day <input id="perday" type="number" min="1" max="6" value="${S.n}" style="width:70px"></p>
+ ${S.plan.map((id,i)=>`<div class="row"><span class="${by[id].s}">${finished(id)?'✓ ':''}${by[id].n}</span>${inp(id)}${xb('up|'+id,'↑')}${xb('down|'+id,'↓')}${xb('out|'+id,'✕')}</div>`).join('')}</section>
+ <section><h2>Not in plan</h2>${out.map(c=>`<div class="row"><span>${c.n}</span>${xb('in|'+c.id,'Add')}</div>`).join('')}<div class="row"><input id="cn" placeholder="New chapter" style="flex:1;min-width:0"><select id="cs"><option value="P">Physics</option><option value="C">Chemistry</option><option value="M">Maths</option></select>${xb('new','Add')}</div></section>`}
+function render(){ensure();const d=today();let h='';
+ $('#sub').innerHTML=`${fmt(d)}. Finish all lectures by 10 Jan.<br><span class="cd">${countdown()}</span>`;$('#demo').innerHTML=S.demo?'<section>Example data. Nothing is saved.<br><button class="go" data-a="start">Start tracking</button></section>':'';
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab|${t}" class="${t===tab?'on':''}">${t==='Notes'?'My notes':t}</button>`).join('');
+ if(tab==='Today')h=`<div id="dash">${dash()}</div>${todoCard()}
+ <section><h2>My to-dos</h2>${(S.todo[d]||[]).map((t,i)=>row(t.done,'todo|'+i,esc(t.t))).join('')}<div class="row"><span><input id="new" placeholder="Add a to-do" style="width:100%"></span><button data-a="addtodo">Add</button></div></section>
+ <section><h2>Sleep last night</h2><input type="number" id="sleep" min="0" max="16" step="0.5" value="${S.sl[d]??''}"> <button data-a="sleep">Save sleep</button></section>${timerCard()}${countCard()}`;
+ else if(tab==='Plan')h=record()+planView();
+ else if(tab==='Calendar')h=calendar();
+ else if(tab==='Exam')h=examView();
+ else if(tab==='Week'){const w=Math.floor(gap(START,d)/7),days=[...Array(7)].map((_,i)=>add(START,w*7+i)),B=baseline();
+  const act=k=>{const ids=new Set();let t=0;S.log.filter(e=>e.d<=k).forEach(e=>{if(e.h)t+=e.h;else if(by[e.id])ids.add(e.id)});ids.forEach(i=>t+=by[i].h);return Math.min(TOT,t)};
+  const sd=k=>k===d?stu():studied(k,k),wd=k=>k===d?was():(S.day[k]?.waste||0)*60,sum=f=>days.reduce((a,k)=>a+f(k),0),diff=act(d)-(B[d]??TOT),pc=v=>`<div class="bar"><i style="width:${Math.min(100,v/TOT*100)}%"></i></div>`;
+  h=`<section><h2>Studied this week</h2><div class="big">${dur(sum(sd))}</div><small>Wasted this week: ${dur(sum(wd))}</small></section><section><h2>Expected vs you</h2><p>${diff>=0?r(diff)+' h ahead of':r(-diff)+' h behind'} plan by tonight.</p>${days.map(k=>`<div class="row wk ${k===d?'now':''}"><span><b>${fmt(k)}</b><div class="plan">${pc(B[k]??TOT)}</div><small>Plan ${r(B[k]??TOT)} lecture h</small>${k<=d?pc(act(k))+`<small>Covered ${r(act(k))} lecture h. Studied ${dur(sd(k))}, <em>wasted ${dur(wd(k))}</em>, sleep ${S.sl[k]??'–'}</small>`:''}</span></div>`).join('')}</section>`}
+ else if(tab==='PYQs')h=`<section>${CH.map(c=>row(S.pyq[c.id],'pyq|'+c.id,c.n)).join('')}</section>`;
+ else h=`<section><h2>My notes, ${fmt(d)}</h2><textarea id="note">${esc(S.note[d]||'')}</textarea></section>${Object.keys(S.note).filter(k=>k!==d&&S.note[k]).sort().reverse().map(k=>`<section><h2>${fmt(k)}</h2><div style="white-space:pre-wrap">${esc(S.note[k])}</div></section>`).join('')}`;
+ $('#view').innerHTML=h;$('#title').textContent=tab==='Notes'?'My notes':tab;night()}
+function night(){let o=$('#night');if(!S.bed){o&&o.remove();return}if(!o){o=document.createElement('div');o.id='night';document.body.appendChild(o)}
+ const wake=S.bed+252e5,m=Math.max(0,Math.ceil((wake-Date.now())/6e4)),d=S.bedDay,miss=S.missed||[],open=S.plan.filter(i=>!finished(i)),hrs=open.reduce((a,i)=>a+(+S.est[i]||0),0),none=open.filter(i=>!S.est[i]).length,days=Math.max(1,gap(today(),'2027-01-10')+1),need=hrs/days;
+ o.innerHTML=`<div class="moon">🌙</div><div class="zz">z z z</div><div style="font-size:64px">😴</div><h1>Good night</h1><div class="report"><span>Today you wasted</span><b>${dur((S.day[d]?.waste||0)*60)}</b><span>and studied ${dur(studied(d,d))}. Focus: ${Math.round(100*studied(d,d)/(studied(d,d)+(S.day[d]?.waste||0)*60||1))}%</span></div><p class="big">${new Date(wake).toTimeString().slice(0,5)}</p><p>Wake up time (7 hours of sleep)<br><b>${m?Math.floor(m/60)+' h '+m%60+' min left':'Time to wake up!'}</b></p><p><i>${Q[new Date(S.bed).getDate()%4]}</i></p>
+ <p>${miss.length?'You fell short today: '+miss.map(name).join(', '):'You finished today’s chapters.'}<br>${hrs?`By your estimates you need ${r(need)} h a day to finish by 10 Jan.${need>10?' That is more than 10 h, so cut or shorten some chapters.':''}`:''}${none?`<br>${none} chapters have no estimate, so I can’t tell if the plan fits.`:''}</p>${xb('wake','I’m awake','go')} ${xb('reopen','Undo')}`}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-x]');if(!el)return;const [a,k]=el.dataset.x.split('|');if(S.demo)S=blank();ensure();const d=today(),i=S.plan.indexOf(k);
+ if(a==='study'){pauseAll();stopGeneral();to('study',$('#pick').value)}
+ if(a==='stop'||a==='wgo')to('waste',S.main?.id);
+ if(a==='wpause')to('paused',S.main?.id);
+ if(a==='sleep'){S.missed=todayTasks().map(t=>t.id).filter(x=>!finished(x));pauseAll();stopGeneral();to(null);day(d).closed=true;S.bed=Date.now();S.bedDay=d}
+ if(a==='wake'){S.sl[d]=r((Date.now()-S.bed)/36e5);if(new Date(S.bed).getHours()<8)delete day(S.bedDay).closed;S.bed=0}
+ if(a==='reopen'){delete day(S.bedDay||d).closed;delete day(d).closed;S.bed=0}
+ if(a==='done'){const had=S.log.some(x=>x.d===d&&x.id===k);S.log=S.log.filter(x=>!(x.d===d&&x.id===k));if(!had)S.log.push({d,id:k,h:0})}
+ const P=()=>S.pick[d]=S.pick[d]||[];
+ if(a==='pick'){const v=$('#addch').value;if(v&&!P().includes(v))P().push(v)}
+ if(a==='unpick')S.pick[d]=P().filter(x=>x!==k);
+ if(a==='suggest')S.pick[d]=S.plan.filter(x=>!finished(x)).slice(0,S.n);
+ if(a==='go'){pauseAll();stopGeneral();sel=k;if(S.main?.id!==k||S.main.m!=='study')to('study',k)}
+ if(a==='up'&&i>0)[S.plan[i-1],S.plan[i]]=[k,S.plan[i-1]];
+ if(a==='down'&&i<S.plan.length-1)[S.plan[i+1],S.plan[i]]=[k,S.plan[i+1]];
+ if(a==='out')S.plan.splice(i,1);
+ if(a==='in')S.plan.push(k);
+ if(a==='new'){const n=esc($('#cn').value.trim());if(n){const id='u'+Date.now();S.custom.push({id,s:$('#cs').value,n});S.plan.push(id);ensure()}}
+ save();render()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='pick'){sel=t.value;if(S.main?.m==='study'){to('study',sel);save();render()}return}if(!t.dataset.est&&t.id!=='perday')return;if(S.demo)S=blank();ensure();if(t.id==='perday')S.n=Math.min(6,Math.max(1,+t.value||2));else S.est[t.dataset.est]=Math.max(0,+t.value||0);save()});
+setInterval(()=>{const set=(s,v)=>{const x=$(s);if(x)x.textContent=v};set('#mt',hms(stu()));const q=$('#dash');if(q)q.innerHTML=dash();document.querySelectorAll('[data-ct]').forEach(e=>{const [i,k]=e.dataset.ct.split('|');e.textContent=dur(chSec(i,k))});set('#wm',hms(was()));set('#st',dur(stu()));set('#wt',dur(was()));if(S.bed&&new Date().getSeconds()===0)night()},1000);
 render();
 (async()=>{const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
  if(db&&id){const doc=db.doc(`data/users/${id}/state`);
   doc.onSnapshot(s=>{if(s.exists){S=fix(s.data());ref=doc;if(!/TEXTAREA|INPUT/.test(document.activeElement.tagName)||document.activeElement.type==='checkbox')render()}
    else if(!s.metadata?.fromCache){ref=doc;if(!S.demo)save()}},()=>$('#sub').textContent='Could not load saved data')}
  else try{if(localStorage.jee){S=fix(JSON.parse(localStorage.jee));render()}}catch(e){}})();
+navigator.storage?.persist?.();
 </script>
