@@ -269,7 +269,9 @@ function dash(){const d=today(),ids=new Set();let done=0,past=0;
  const days=gap(START,d),pace=days?past/days:10,rem=TOT-done,fin=rem<.1?d:pace>.1?add(d,Math.max(0,Math.ceil(rem/pace)-1)):null;
  const on=k=>S.mand[k]||S.log.some(e=>e.d===k&&e.via!=='st');let n=0,k=on(d)?d:add(d,-1);while(on(k)){n++;k=add(k,-1)}
  const ws=add(START,Math.floor(gap(START,d)/7)*7),big=(v,l)=>`<div><div class="big">${v}</div><small>${l}</small></div>`;
- return`<section><div class="big">${Math.round(done/TOT*100)}% covered</div><div class="bar"><i style="width:${done/TOT*100}%"></i></div><small>${r(done)} lecture h covered, ${r(rem)} left (estimates). ${fin?`At ${r(pace)} lecture h a day you finish on ${fmt(fin)}${fin>'2027-01-10'?', which is late':''}.`:'No pace yet: tick a chapter.'}</small></section>
+ const targetHours=Math.max(0,+S.target||10),daysInSprint=Math.max(1,gap(START,S.exam)),targetTotal=targetHours*daysInSprint;
+ const actualHours=(studied(START,'9999')+run('study'))/3600,actualPct=targetTotal?Math.min(100,actualHours/targetTotal*100):0,remainingHours=Math.max(0,targetTotal-actualHours);
+ return`<section><div class="big">${Math.round(actualPct)}% time covered</div><div class="bar"><i style="width:${actualPct}%"></i></div><small>${dur(actualHours*3600)} of ${r(targetTotal)} target study hours completed. ${dur(remainingHours*3600)} remaining, based on ${targetHours} h/day across ${daysInSprint} days.</small></section>
  <section><div class="grid">${big(n,'day streak')+big(dur(stu()),'studied today')+big(S.sl[d]??'–','hours slept')}</div></section>
  <section><h2>Actual study time</h2><div class="grid">${[['Today',stu()],['This week',studied(ws,d)+run('study')],['Total',studied('0000','9999')+run('study')]].map(([l,v])=>`<div><b>${dur(v)}</b><br><small>${l}</small></div>`).join('')}</div></section>`}
 function planView(){const inp=id=>`<input type="number" min="0" step="0.5" data-est="${id}" value="${S.est[id]??''}" placeholder="hrs" style="width:70px">`;
