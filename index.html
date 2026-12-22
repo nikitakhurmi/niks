@@ -107,7 +107,7 @@ function sample(){const s=blank();s.demo=true;const keep=S;S=s;let d=START;
  ['cb','ec','es'].forEach(k=>s.pyq[k]=true);s.note[d]='Example entry: Current felt slow. Redo the Kirchhoff questions.';S=keep;return s}
 let S=blank(),tab='Today',ref=null,timer;
 S=blank();
-const today=()=>{if(S.demo)return'2026-12-27';const n=new Date(),d=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);return d<START?START:d};
+const today=()=>{if(S.demo)return'2026-12-27';const n=new Date(),d=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);const real=d<START?START:d;if(!S.cur||(S.day?.[S.cur]?.closed&&!S.bed&&real>S.cur))S.cur=real;return S.cur};
 function save(){if(S.demo)return;try{localStorage.jee=JSON.stringify(S)}catch(e){}
  clearTimeout(timer);timer=setTimeout(()=>ref&&ref.set(S).catch(()=>$('#sub').textContent='Could not save online'),500)}
 const row=(on,act,label,extra='')=>`<label class="row"><input type="checkbox" data-a="${act}" ${on?'checked':''}><span>${label}</span><small>${extra}</small></label>`;
@@ -304,7 +304,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-x]');if(!
  if(a==='stop'||a==='wgo')to('waste',S.main?.id);
  if(a==='wpause')to('paused',S.main?.id);
  if(a==='sleep'){S.missed=todayTasks().map(t=>t.id).filter(x=>!finished(x));pauseAll();stopGeneral();to(null);day(d).closed=true;S.bed=Date.now();S.bedDay=d}
- if(a==='wake'){S.sl[d]=r((Date.now()-S.bed)/36e5);if(new Date(S.bed).getHours()<8)delete day(S.bedDay).closed;S.bed=0}
+ if(a==='wake'){const z=r((Date.now()-S.bed)/36e5);S.bed=0;S.sl[today()]=z}
  if(a==='reopen'){delete day(S.bedDay||d).closed;delete day(d).closed;S.bed=0}
  if(a==='done'){const had=S.log.some(x=>x.d===d&&x.id===k);S.log=S.log.filter(x=>!(x.d===d&&x.id===k));if(!had)S.log.push({d,id:k,h:0})}
  const P=()=>S.pick[d]=S.pick[d]||[];
@@ -320,6 +320,21 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-x]');if(!
  save();render()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pick'){sel=t.value;if(S.main?.m==='study'){to('study',sel);save();render()}return}if(!t.dataset.est&&t.id!=='perday')return;if(S.demo)S=blank();ensure();if(t.id==='perday')S.n=Math.min(6,Math.max(1,+t.value||2));else S.est[t.dataset.est]=Math.max(0,+t.value||0);save()});
 setInterval(()=>{const set=(s,v)=>{const x=$(s);if(x)x.textContent=v};set('#mt',hms(stu()));const q=$('#dash');if(q)q.innerHTML=dash();document.querySelectorAll('[data-ct]').forEach(e=>{const [i,k]=e.dataset.ct.split('|');e.textContent=dur(chSec(i,k))});set('#wm',hms(was()));set('#st',dur(stu()));set('#wt',dur(was()));if(S.bed&&new Date().getSeconds()===0)night()},1000);
+// ---- added: day ends only on "Done for the day", editable 2-chapter flow, target check ----
+const FLOW='es cb,ve cp,cu ec,at mx,so gr,co st,sq ki,th kt,go qe,td em,li bi,ro cd,pb 3d,df bn,mo pr,sc'.split(',').map(x=>x.split(' '));
+const flow=()=>{if(!S.flow){S.flow={};FLOW.forEach((p,i)=>S.flow[add(START,i)]=[...p])}return S.flow};
+const _render=render,_night=night;
+TABS.push('Flow');
+render=function(){ensure();const d=today();if(!S.pick[d]&&flow()[d])S.pick[d]=S.flow[d].filter(i=>by[i]&&!finished(i));_render();if(tab!=='Flow')return;
+ const f=flow(),dates=[...Array(Math.max(20,gap(START,d)+1))].map((_,i)=>add(START,i));
+ const late=[...new Set(dates.filter(k=>k<d).flatMap(k=>f[k]||[]))].filter(i=>by[i]&&!finished(i));
+ const opt=v=>'<option value="">–</option>'+CH.map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${finished(c.id)?'✓ ':''}${c.n}</option>`).join('');
+ $('#view').innerHTML=`<section><h2>Two chapters a day</h2><small>Suggested order. Change any box.</small>${late.length?`<p><b>Left over:</b> ${late.map(name).join(', ')}</p>`:''}<p><button data-f="reset">Reset to suggested</button></p></section>`+dates.map(k=>`<section><h2>${fmt(k)}${k===d?' (today)':''}</h2>${[0,1].map(n=>`<select data-fl="${k}|${n}" style="width:100%;margin-top:6px">${opt(f[k]?.[n])}</select>`).join('')}</section>`).join('')};
+night=function(){_night();const o=$('#night');if(!S.bed||!o)return;const d=S.bedDay,t=(+S.target||10)*3600,s=studied(d,d),miss=(S.missed||[]).map(name),td=(S.todo[d]||[]).filter(x=>!x.done).map(x=>esc(x.t));
+ if(!S.pyq['day'+d])td.unshift('Today’s PYQs');
+ o.innerHTML+=`<div class="report"><span>${s>=t?'Target met':'You fell short by'}</span><b>${dur(Math.abs(t-s))}</b><span>${dur(s)} studied of ${dur(t)} target (${Math.round(s/t*100)}%)</span><p>Chapters missed: ${miss.join(', ')||'none'}</p><p>Also not done: ${td.join(', ')||'nothing'}</p></div>`};
+document.addEventListener('change',e=>{const v=e.target.dataset?.fl;if(!v)return;const [k,n]=v.split('|'),f=flow();f[k]=f[k]||[];f[k][+n]=e.target.value;if(k===today())S.pick[k]=f[k].filter(Boolean);save();render()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-f]'))return;delete S.flow;delete S.pick[today()];save();render()});
 render();
 (async()=>{const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
  if(db&&id){const doc=db.doc(`data/users/${id}/state`);
