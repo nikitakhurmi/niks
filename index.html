@@ -520,5 +520,25 @@ const C={me:'nik',tg:()=>{const d=today();return[...todayTasks().map(t=>[name(t.
 TABS.push('Together');const prev=render;render=function(){prev();const t=tab==='Together';box.hidden=!t;$('#view').hidden=t};
 if(!client){box.textContent='Could not load the connection. Check your internet and reload.';render();return}
 client.auth.onAuthStateChange((_e,s)=>{const u=s?.user?.id||null;if(u!==user){user=u;box.innerHTML=''}});
-api=together(C);render()})();
+api=together(C);render();
+// ---- whole-site sync (one private row per login) ----
+let ready=false,busy2=false,dirty=false,wait;
+const localSave=save,T='app_state';
+const warn=m=>{const x=$('#sub');if(x)x.insertAdjacentHTML('beforeend','<br>'+m)};
+save=function(){if(S.demo)return;S.at=Date.now();dirty=true;localSave();clearTimeout(wait);wait=setTimeout(sync,1500)};
+async function sync(){const u=user;if(!u||busy2)return;busy2=true;try{
+ const {data,error}=await client.from(T).select('data').eq('user_id',u).maybeSingle();if(error)throw error;
+ const first=localStorage.getItem('niks-synced')!==u,far=data?.data;
+ if(far&&(first||(far.at||0)>(S.at||0))){
+  if(first&&localStorage.jee)localStorage.setItem('niks-backup',localStorage.jee);
+  S=fix(far);dirty=false;localSave();
+  if(!/TEXTAREA|SELECT|INPUT/.test(document.activeElement.tagName)||document.activeElement.type==='checkbox')render()}
+ else if(!S.demo&&(!far||dirty||(S.at||0)>(far.at||0))){
+  S.at=S.at||Date.now();dirty=false;
+  const res=await client.from(T).upsert({user_id:u,data:S,updated_at:new Date().toISOString()});if(res.error){dirty=true;throw res.error}}
+ localStorage.setItem('niks-synced',u);ready=true}catch(e){warn('Not synced: '+esc(e.message||String(e)))}finally{busy2=false}}
+client.auth.onAuthStateChange(()=>setTimeout(sync,0));
+document.addEventListener('visibilitychange',()=>sync());
+setInterval(()=>{if(!document.hidden)sync()},20000);
+})();
 </script>
