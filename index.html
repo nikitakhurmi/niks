@@ -51,6 +51,16 @@ button{cursor:pointer;font-weight:600}button:focus-visible{outline:3px solid var
 .todo small{display:block}.ct{font-variant-numeric:tabular-nums;color:var(--ink)}.rec{border-top:1px solid var(--line);padding:10px 0}.rec>div{display:flex;justify-content:space-between;gap:8px}.rec table{width:100%;border-collapse:collapse;font-size:14px}.rec td{padding:2px 0}.rec td+td{text-align:right}
 </style>
 <main>
+<style>
+.diary{margin-top:12px;perspective:1100px}.dnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.dnav button{min-width:44px;min-height:40px}.dnav button:disabled{opacity:.3}
+.book{position:relative;padding:0 10px 10px 0}.book::before,.book::after{content:'';position:absolute;inset:6px 4px 4px 6px;border-radius:6px 16px 16px 6px;background:#bcd7ee}.book::after{inset:10px 0 0 10px;background:#f2bfd0}
+.page{position:relative;z-index:1;padding:26px 14px 10px 34px;border-radius:6px 16px 16px 6px;color:#2b2a45;background:linear-gradient(90deg,transparent 24px,#e58aa6 24px 25px,transparent 25px),#fbf6e9;transform-origin:left center}
+.page textarea{display:block;width:100%;height:196px;border:0;border-radius:0;padding:0;resize:none;outline-offset:4px;color:inherit;font:17px/28px 'Bradley Hand','Segoe Print',cursive;background:repeating-linear-gradient(transparent 0 27px,#b9c6dc 27px 28px);background-attachment:local}
+.tape{position:absolute;top:-6px;left:40%;width:84px;height:22px;background:#a99be8aa;transform:rotate(-3deg)}.stick{margin:8px 0 0;font-size:13px}
+.page.back{animation:pb .5s ease-out}.page.fwd{animation:pf .4s ease-out}@keyframes pb{from{transform:rotateY(-95deg)}}@keyframes pf{from{transform:translateX(24px) rotateY(20deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.page{animation:none!important}}
+section.blank{min-height:150px}.cnb{margin-top:10px}.cnb p{margin:2px 0;white-space:pre-wrap}.cnb textarea,textarea.cnt{width:100%;min-height:56px;margin-top:4px}
+</style>
 <div id="dl"></div><h1 id="title">Today</h1><small id="sub"></small>
 <div id="demo"></div><nav id="nav"></nav><div id="view"></div>
 </main>
@@ -349,7 +359,7 @@ function reflow(){ensure();const d=today(),f=flow();if(S.flowDay===d)return;S.fl
  lay([...new Set([...fkeys(d,1),...fkeys(d)].flatMap(k=>f[k]))].filter(i=>by[i]&&!finished(i)),d);
  S.carried=S.carried||{};Object.keys(S.todo).filter(k=>k<d).forEach(k=>{const open=S.todo[k].filter(t=>!t.done);if(!open.length)return;S.carried[k]=open.map(t=>t.t);S.todo[d]=[...(S.todo[d]||[]),...open];S.todo[k]=S.todo[k].filter(t=>t.done)})}
 function chNotes(d){const n=(S.cnote=S.cnote||{}),ids=[...new Set([...(S.pick[d]||[]),...Object.keys(n[d]||{})])].filter(i=>by[i]);
- return ids.map(i=>`<section><h2>${by[i].n}</h2><textarea data-cn="${i}" placeholder="What do I have to do in this chapter?">${esc(n[d]?.[i]||'')}</textarea></section>`).join('')}
+ return ids.length?`<section><h2>Target chapter notes</h2>${ids.map(i=>`<div class="cnb"><b>${by[i].n}</b><textarea data-cn="${i}" placeholder="What do I have to do in this chapter?">${esc(n[d]?.[i]||'')}</textarea></div>`).join('')}</section>`:''}
 const oldCh=d=>Object.keys(S.cnote||{}).filter(k=>k!==d).sort().reverse().map(k=>Object.entries(S.cnote[k]).filter(x=>x[1]).map(([i,v])=>`<section><h2>${fmt(k)}: ${name(i)}</h2><div style="white-space:pre-wrap">${esc(v)}</div></section>`).join('')).join('');
 function analysis(){const d=today(),t=(+S.target||10)*3600;let h='';
  for(let k=d;k>=START;k=add(k,-1)){const s=k===d?stu():studied(k,k),p=(k===d?S.pick[k]:flow()[k])||[],ok=i=>S.log.some(e=>e.id===i&&e.d<=k),miss=p.filter(i=>by[i]&&!ok(i)),done=p.filter(i=>by[i]&&ok(i)),todo=S.carried?.[k]||[];
@@ -358,6 +368,27 @@ function analysis(){const d=today(),t=(+S.target||10)*3600;let h='';
 TABS.push('Analysis');const flowRender=render;
 render=function(){reflow();flowRender();const d=today();if(tab==='Analysis'){$('#view').innerHTML=analysis()}if(tab==='Notes')$('#view').innerHTML=chNotes(d)+$('#view').innerHTML+oldCh(d)};
 document.addEventListener('input',e=>{const i=e.target.dataset?.cn;if(!i)return;const d=today(),n=(S.cnote=S.cnote||{});(n[d]=n[d]||{})[i]=e.target.value;save()});
+// ---- diary, one chapter card, plan + analysis ----
+let dd=null,turn='';
+const dday=()=>dd&&dd<today()?dd:today();
+const active=k=>!!((S.note[k]||'').trim()||studied(k,k)||S.log.some(e=>e.d===k)||Object.values(S.cnote?.[k]||{}).some(v=>v.trim()));
+function diary(){const d=today(),k=dday(),now=k===d,sec=now?stu():studied(k,k),done=[...new Set(S.log.filter(e=>e.d===k&&by[e.id]).map(e=>name(e.id)))],txt=S.note[k]||'';
+ return`<div class="diary"><div class="dnav"><button data-d="-1" aria-label="Previous day" ${k<=START?'disabled':''}>‹</button><b>${fmt(k)}${now?' (today)':''}</b><button data-d="1" aria-label="Next day" ${now?'disabled':''}>›</button></div>
+ <div class="book"><div class="page ${turn}"><i class="tape"></i><textarea data-diary="${k}" aria-label="Diary for ${fmt(k)}" ${now?'placeholder="Dear diary…"':'readonly'}>${esc(txt)}</textarea>${sec||done.length?`<p class="stick">${sec?'⏱ '+dur(sec):''}${done.length?' ✓ '+done.join(', '):''}</p>`:''}</div></div></div>`}
+function pastCard(k){if(!active(k))return'<section class="blank" aria-label="Nothing on this day"></section>';
+ const n=S.cnote?.[k]||{},ids=[...new Set([...(S.pick[k]||[]),...S.log.filter(e=>e.d===k).map(e=>e.id),...Object.keys(n).filter(i=>n[i].trim())])].filter(i=>by[i]);
+ return`<section><h2>Target chapters</h2>${ids.map(i=>`<div class="cnb"><b class="${by[i].s}">${S.log.some(e=>e.d===k&&e.id===i)?'✓':'○'} ${by[i].n}</b> <small>${dur(chSec(i,k))}</small><p>${esc(n[i]||'')}</p></div>`).join('')}</section>`}
+TABS.splice(TABS.indexOf('Analysis'),1);
+const dRender=render;
+render=function(){dRender();const d=today(),v=$('#view');
+ if(tab==='Plan')v.insertAdjacentHTML('beforeend','<h2 style="margin:20px 0 0">Analysis</h2>'+analysis());
+ if(tab!=='Notes')return;const k=dday();v.innerHTML=diary()+(k===d?chNotes(d):pastCard(k));turn=''};
+function flip(step){const k=add(dday(),step),d=today();if(k<START||k>d)return;dd=k===d?null:k;turn=step<0?'back':'fwd';render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)flip(+b.dataset.d)});
+let sx=null,sy=0;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=e.target.closest('.book')?t.clientX:null;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],x=t.clientX-sx;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(t.clientY-sy))flip(x>0?-1:1);sx=null},{passive:true});
+document.addEventListener('input',e=>{const k=e.target.dataset?.diary;if(!k||k!==today())return;S.note[k]=e.target.value;save()});
 render();
 (async()=>{const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
  if(db&&id){const doc=db.doc(`data/users/${id}/state`);
