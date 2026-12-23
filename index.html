@@ -334,12 +334,30 @@ render=function(){ensure();const d=today();if(!S.pick[d]&&flow()[d])S.pick[d]=S.
  const f=flow(),dates=[...Array(Math.max(20,gap(START,d)+1))].map((_,i)=>add(START,i));
  const late=[...new Set(dates.filter(k=>k<d).flatMap(k=>f[k]||[]))].filter(i=>by[i]&&!finished(i));
  const opt=v=>'<option value="">–</option>'+CH.map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${finished(c.id)?'✓ ':''}${c.n}</option>`).join('');
- $('#view').innerHTML=`<section><h2>Two chapters a day</h2><small>Suggested order. Change any box.</small>${late.length?`<p><b>Left over:</b> ${late.map(name).join(', ')}</p>`:''}<p><button data-f="reset">Reset to suggested</button></p></section>`+dates.map(k=>`<section><h2>${fmt(k)}${k===d?' (today)':''}</h2>${[0,1].map(n=>`<select data-fl="${k}|${n}" style="width:100%;margin-top:6px">${opt(f[k]?.[n])}</select>`).join('')}</section>`).join('')};
+ $('#view').innerHTML=`<section><h2>Two chapters a day</h2><small>Unfinished chapters move forward on their own. Change any box and the rest shift.</small>${late.length?`<p><b>Left over:</b> ${late.map(name).join(', ')}</p>`:''}<p><button data-f="reset">Reset to suggested</button></p></section>`+dates.map(k=>`<section><h2>${fmt(k)}${k===d?' (today)':''}</h2>${[0,1].map(n=>`<select data-fl="${k}|${n}" style="width:100%;margin-top:6px">${opt(f[k]?.[n])}</select>`).join('')}</section>`).join('')};
 night=function(){_night();const o=$('#night');if(!S.bed||!o)return;const d=S.bedDay,t=(+S.target||10)*3600,s=studied(d,d),miss=(S.missed||[]).map(name),td=(S.todo[d]||[]).filter(x=>!x.done).map(x=>esc(x.t));
  if(!S.pyq['day'+d])td.unshift('Today’s PYQs');
  o.innerHTML+=`<div class="report"><span>${s>=t?'Target met':'You fell short by'}</span><b>${dur(Math.abs(t-s))}</b><span>${dur(s)} studied of ${dur(t)} target (${Math.round(s/t*100)}%)</span><p>Chapters missed: ${miss.join(', ')||'none'}</p><p>Also not done: ${td.join(', ')||'nothing'}</p></div>`};
-document.addEventListener('change',e=>{const v=e.target.dataset?.fl;if(!v)return;const [k,n]=v.split('|'),f=flow();f[k]=f[k]||[];f[k][+n]=e.target.value;if(k===today())S.pick[k]=f[k].filter(Boolean);save();render()});
-document.addEventListener('click',e=>{if(!e.target.closest('[data-f]'))return;delete S.flow;delete S.pick[today()];save();render()});
+document.addEventListener('change',e=>{const v=e.target.dataset?.fl;if(!v)return;const [k,n]=v.split('|'),f=flow(),d=today(),x=e.target.value;
+ if(k<d){f[k]=f[k]||[];f[k][+n]=x}else{const q=fkeys(d).flatMap(j=>f[j]),at=gap(d,k)*2+ +n;if(x){const j=q.indexOf(x);if(j>-1)q.splice(j,1);q.splice(at,0,x)}else q.splice(at,1);lay(q.filter(Boolean),d)}save();render()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-f]'))return;delete S.flow;delete S.flowDay;delete S.pick[today()];render();save()});
+// ---- auto carry-over, chapter notes, analysis ----
+const fkeys=(d,past)=>Object.keys(flow()).filter(k=>past?k<d:k>=d).sort();
+function lay(q,d){const f=flow();fkeys(d).forEach(k=>delete f[k]);for(let i=0;i<q.length;i+=2)f[add(d,i/2)]=q.slice(i,i+2);
+ S.pick[d]=[...new Set([...(f[d]||[]),...(S.pick[d]||[]).filter(i=>S.log.some(e=>e.d===d&&e.id===i)||chSec(i,d))])]}
+function reflow(){ensure();const d=today(),f=flow();if(S.flowDay===d)return;S.flowDay=d;
+ lay([...new Set([...fkeys(d,1),...fkeys(d)].flatMap(k=>f[k]))].filter(i=>by[i]&&!finished(i)),d);
+ S.carried=S.carried||{};Object.keys(S.todo).filter(k=>k<d).forEach(k=>{const open=S.todo[k].filter(t=>!t.done);if(!open.length)return;S.carried[k]=open.map(t=>t.t);S.todo[d]=[...(S.todo[d]||[]),...open];S.todo[k]=S.todo[k].filter(t=>t.done)})}
+function chNotes(d){const n=(S.cnote=S.cnote||{}),ids=[...new Set([...(S.pick[d]||[]),...Object.keys(n[d]||{})])].filter(i=>by[i]);
+ return ids.map(i=>`<section><h2>${by[i].n}</h2><textarea data-cn="${i}" placeholder="What do I have to do in this chapter?">${esc(n[d]?.[i]||'')}</textarea></section>`).join('')}
+const oldCh=d=>Object.keys(S.cnote||{}).filter(k=>k!==d).sort().reverse().map(k=>Object.entries(S.cnote[k]).filter(x=>x[1]).map(([i,v])=>`<section><h2>${fmt(k)}: ${name(i)}</h2><div style="white-space:pre-wrap">${esc(v)}</div></section>`).join('')).join('');
+function analysis(){const d=today(),t=(+S.target||10)*3600;let h='';
+ for(let k=d;k>=START;k=add(k,-1)){const s=k===d?stu():studied(k,k),p=(k===d?S.pick[k]:flow()[k])||[],ok=i=>S.log.some(e=>e.id===i&&e.d<=k),miss=p.filter(i=>by[i]&&!ok(i)),done=p.filter(i=>by[i]&&ok(i)),todo=S.carried?.[k]||[];
+  h+=`<section><h2>${fmt(k)}${k===d?' (today)':''}</h2>${bar(s/t*100)}<small>${dur(s)} of ${dur(t)} (${Math.round(s/t*100)}%)${s<t?', short by '+dur(t-s):', target met'}</small><p>Done: ${done.map(name).join(', ')||'none'}</p><p>${k===d?'Still left':'Missed, moved forward'}: ${miss.map(name).join(', ')||'none'}</p>${todo.length?`<p>To-dos moved: ${todo.map(esc).join(', ')}</p>`:''}</section>`}
+ return h}
+TABS.push('Analysis');const flowRender=render;
+render=function(){reflow();flowRender();const d=today();if(tab==='Analysis'){$('#view').innerHTML=analysis()}if(tab==='Notes')$('#view').innerHTML=chNotes(d)+$('#view').innerHTML+oldCh(d)};
+document.addEventListener('input',e=>{const i=e.target.dataset?.cn;if(!i)return;const d=today(),n=(S.cnote=S.cnote||{});(n[d]=n[d]||{})[i]=e.target.value;save()});
 render();
 (async()=>{const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
  if(db&&id){const doc=db.doc(`data/users/${id}/state`);
@@ -421,7 +439,7 @@ function dayMode(on,asleep){if(on||asleep)S.up=0;return asleep?'sleep':S.up?'mor
 function together(C){
 const art=(g,m)=>`<nk-art who="${g?'g':'b'}" mode="${m}"></nk-art>`;
 window.tgArt=art;
-const css=document.createElement('style');css.textContent=`.tg{border-radius:24px;padding:16px;margin:12px 0;text-align:center}.tg.shiv{background:linear-gradient(160deg,#ffe3f2,#ff9fd3);color:#4a0d34}.tg.nik{background:linear-gradient(135deg,#4b3fe4,#8b3fd0);color:#fff}.tg svg{width:100%;max-width:340px;border-radius:18px;display:block;margin:8px auto}.tg .time{font-size:44px;font-weight:800}.tg input,.tg button,.tgl input,.tgl button{font:inherit;padding:10px;margin:4px;border-radius:12px;border:1px solid #c9c4ee;background:#fff;color:#222}.tg input{width:90%}.tgb{animation:tgb .9s ease-in-out infinite alternate}@keyframes tgb{to{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.tgb{animation:none}}`;document.head.appendChild(css);
+const css=document.createElement('style');css.textContent=`.sk{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.sk span{background:#fff3a6;color:#3a2d00;width:96px;min-height:72px;padding:8px;font-size:13px;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 3px 8px #0003;transform:rotate(-2deg)}.sk span:nth-child(even){transform:rotate(2deg)}.sk span.ok{background:#c9f5c4}.tg{border-radius:24px;padding:16px;margin:12px 0;text-align:center}.tg.shiv{background:linear-gradient(160deg,#ffe3f2,#ff9fd3);color:#4a0d34}.tg.nik{background:linear-gradient(135deg,#4b3fe4,#8b3fd0);color:#fff}.tg svg{width:100%;max-width:340px;border-radius:18px;display:block;margin:8px auto}.tg .time{font-size:44px;font-weight:800}.tg input,.tg button,.tgl input,.tgl button{font:inherit;padding:10px;margin:4px;border-radius:12px;border:1px solid #c9c4ee;background:#fff;color:#222}.tg input{width:90%}.tgb{animation:tgb .9s ease-in-out infinite alternate}@keyframes tgb{to{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.tgb{animation:none}}`;document.head.appendChild(css);
 const other=C.me==='nik'?'shiv':'nik',who={shiv:{name:'Shivang',girl:false},nik:{name:'Nikita',girl:true}},rows={};let sig='',note='',busy=false,loaded=false;
 const q=(h,c)=>h.querySelector(c),hms=s=>[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -450,17 +468,24 @@ function paint(){const h=build();if(!h||!C.uid())return;h.querySelectorAll('.tg'
  if(el.dataset.on!==key){el.dataset.on=key;q(el,'.art').innerHTML=art(who[k].girl,mode)}
  const from=mine?since(on):x.chapter,at=!on&&from&&!isNaN(Date.parse(from))?' · started relaxing at: '+new Date(from).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
  q(el,'.st').textContent=!me&&!x.updated_at?'No update yet':(on?'Studying'+(ch?': '+ch:''):mode==='sleep'?'Sleeping':mode==='morning'?'Good morning':'On a break'+at)+(!me&&age>43200?' (old, from '+new Date(x.updated_at).toLocaleDateString('en-IN')+')':'');
- q(el,'.time').textContent=hms(Math.max(0,sec));const r=mine?note:words(x.remark);q(el,'.rm').textContent=r?'“'+r+'”':''})}
+ notes(el,mine);q(el,'.time').textContent=hms(Math.max(0,sec));const r=mine?note:words(x.remark);q(el,'.rm').textContent=r?'“'+r+'”':''})}
 const fail=e=>{const h=C.host(),m=h&&q(h,'.msg');if(m)m.textContent=e?'Not connected: '+e.message:''};
-async function send(extra){const s=C.state();if(!C.uid()||!s)return;const {error}=await C.client.from('live_status').upsert({who:C.me,studying:s.on,sec:Math.floor(s.sec),chapter:s.on?s.ch||'':s.mode||since(false),updated_at:new Date().toISOString(),...extra});fail(error);if(error)sig='';return !error}
-async function pull(){const {data,error}=await C.client.from('live_status').select('*');fail(error);if(error)return;data.forEach(r=>rows[r.who]=r);if(!loaded){loaded=true;note=words(rows[C.me]?.remark)}const t=rows[other]?.remark||'',k='tg-seen-'+C.me;if(t!==(LS.get(k)||'')){LS.set(k,t);if(t)popup(words(t),'',rows[other].studying?'':relaxed(rows[other].chapter))}}
-let n=0;async function tick(){if(busy||!C.client)return;busy=true;try{if(C.uid()){if(!loaded)await pull();const s=C.state();if(s){since(s.on);const g=[s.on,s.ch,s.mode,Math.round((s.on?Date.now()/1000-s.sec:s.sec)/10)].join('|');if(g!==sig){sig=g;await send()}}if(n++%5===0&&!document.hidden)await pull()}else{loaded=false;sig=''}paint()}finally{busy=false}}
+async function send(extra){const s=C.state();if(!C.uid()||!s)return;const old=rows[C.me]?.remark||'',[a='',b='']=(extra?extra.remark:old).split('\n');
+ const row={who:C.me,studying:s.on,sec:Math.floor(s.sec),chapter:s.on?s.ch||'':s.mode||since(false),updated_at:new Date().toISOString(),remark:[a,b,JSON.stringify(C.tg())].join('\n')};
+ let {error}=await C.client.from('live_status').upsert(row);if(error){row.remark=a?a+'\n'+b:'';({error}=await C.client.from('live_status').upsert(row))}
+ if(error)sig='';else rows[C.me]=row;fail(error);return !error}
+/* targets travel as the third line of the remark field */
+function notes(el,mine){let list=[];try{list=mine?(C.state()?C.tg():[]):JSON.parse((rows[other]?.remark||'').split('\n')[2])}catch(e){}
+ const k=JSON.stringify(list);let box=el.querySelector('.sk');if(!box){box=document.createElement('div');box.className='sk';el.querySelector('.rm').before(box)}if(box.dataset.v===k)return;box.dataset.v=k;box.textContent='';
+ list.forEach(([text,done])=>{const n=document.createElement('span');n.textContent=(done?'✓ ':'')+text;if(done)n.className='ok';box.appendChild(n)})}
+async function pull(){const {data,error}=await C.client.from('live_status').select('*');fail(error);if(error)return;data.forEach(r=>rows[r.who]=r);if(!loaded){loaded=true;note=words(rows[C.me]?.remark)}const t=(rows[other]?.remark||'').split('\n').slice(0,2).join('\n'),k='tg-seen-'+C.me;if(t!==(LS.get(k)||'')){LS.set(k,t);if(words(t))popup(words(t),'',rows[other].studying?'':relaxed(rows[other].chapter))}}
+let n=0;async function tick(){if(busy||!C.client)return;busy=true;try{if(C.uid()){if(!loaded)await pull();const s=C.state();if(s){since(s.on);const g=[s.on,s.ch,s.mode,JSON.stringify(C.tg()),Math.round((s.on?Date.now()/1000-s.sec:s.sec)/10)].join('|');if(g!==sig){sig=g;await send()}}if(n++%5===0&&!document.hidden)await pull()}else{loaded=false;sig=''}paint()}finally{busy=false}}
 setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){n=0;tick()}});tick();
 return{paint,reset(){const h=C.host();if(h)h.innerHTML=''}}}
 (()=>{const box=document.createElement('div');box.id='tg';box.hidden=true;$('#view').after(box);
 const client=window.supabase?.createClient("https://iyzsguxmwuqzcvvkfuvv.supabase.co","sb_publishable_B4p55a5vIsM5Y96hKdVQLg_nOAP5XtE",{auth:{storageKey:'niks-together'}});
 let user=null,api;
-const C={me:'nik',login:true,client,host:()=>box,uid:()=>user,state:()=>{if(S.demo)return null;const d=today(),sw=S.sw?(Date.now()-S.sw)/1000:0,study=S.main?.m==='study';return{on:study||!!S.sw,sec:studied(d,d)+run('study')+sw,mode:dayMode(study||!!S.sw,!!S.bed),ch:study?name(S.main.id):''}}};
+const C={me:'nik',tg:()=>{const d=today();return[...todayTasks().map(t=>[name(t.id),+(finished(t.id)||S.log.some(e=>e.d===d&&e.id===t.id))]),...(S.todo[d]||[]).map(t=>[t.t,+!!t.done])].slice(0,8)},login:true,client,host:()=>box,uid:()=>user,state:()=>{if(S.demo)return null;const d=today(),sw=S.sw?(Date.now()-S.sw)/1000:0,study=S.main?.m==='study';return{on:study||!!S.sw,sec:studied(d,d)+run('study')+sw,mode:dayMode(study||!!S.sw,!!S.bed),ch:study?name(S.main.id):''}}};
 TABS.push('Together');const prev=render;render=function(){prev();const t=tab==='Together';box.hidden=!t;$('#view').hidden=t};
 if(!client){box.textContent='Could not load the connection. Check your internet and reload.';render();return}
 client.auth.onAuthStateChange((_e,s)=>{const u=s?.user?.id||null;if(u!==user){user=u;box.innerHTML=''}});
