@@ -629,7 +629,18 @@ render=function(){before();const d=today(),v=$('#view');
  if(tab==='Exam'){v.insertAdjacentHTML('beforeend',examFlow());return}
  if(tab!=='Plan')return;
  const days=build(),f=forecast(days),later=Object.keys(days).filter(k=>k>d).sort();
- v.insertAdjacentHTML('afterbegin',bars()+outlook(f)+dayCard(d,days[d]||[])+`<details class="sf-more"><summary>Coming days</summary>${later.map(k=>dayCard(k,days[k])).join('')}${f.mock.map((k,i)=>`<section><h2>${fmt(k)}</h2><p>${['Full mock test 1, then check every mistake','Full mock test 2, then check every mistake','Light revision and sleep early'][i]}</p></section>`).join('')}</details>`)};
+ v.insertAdjacentHTML('afterbegin',bars()+revisionList()+outlook(f)+dayCard(d,days[d]||[])+`<details class="sf-more"><summary>Coming days</summary>${later.map(k=>dayCard(k,days[k])).join('')}${f.mock.map((k,i)=>`<section><h2>${fmt(k)}</h2><p>${['Full mock test 1, then check every mistake','Full mock test 2, then check every mistake','Light revision and sleep early'][i]}</p></section>`).join('')}</details>`);
+ notDone(v)};
+/* finished chapters show up for revision on their own */
+function revisionList(){const revised=i=>!!S.rev?.[i]||S.st[i]==='Revised'&&!S.log.some(x=>x.id===i&&x.via==='st')||(est(i)>0&&prog(i,'R').left<=EPS);
+ const ids=CH.map(c=>c.id).filter(i=>finished(i)||(est(i)>0&&prog(i,'L').left<=EPS)||S.rev?.[i]);
+ const list=(l,on)=>l.map(i=>`<label class="row"><input type="checkbox" data-rv="${i}" ${on?'checked':''}><span class="${by[i].s}">${by[i].n}</span></label>`).join('');
+ const up=ids.filter(i=>!revised(i)),done=ids.filter(revised);
+ return`<section><h2>Up for revision</h2>${list(up,0)||'<p>Chapters appear here once their lectures are done.</p>'}${done.length?`<h2 style="margin-top:12px">Revised</h2>${list(done,1)}`:''}</section>`}
+document.addEventListener('change',e=>{const id=e.target.dataset?.rv;if(!id)return;const c=cfg();S.rev=S.rev||{};if(e.target.checked)S.rev[id]=true;else{delete S.rev[id];c.done=c.done.filter(x=>!(x.id===id&&x.k==='R'));if(S.st[id]==='Revised')delete S.st[id]}commitSave()});
+/* undo a chapter wrongly marked done */
+function notDone(v){v.querySelectorAll('[data-est]').forEach(inp=>{const id=inp.dataset.est;if(!by[id]||!(finished(id)||S.pyq[id]||['L','P','R'].some(k=>est(id)>0&&prog(id,k).done>EPS)))return;const b=document.createElement('button');b.textContent='Not done';b.dataset.redo=id;inp.closest('.row').append(b)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-redo]');if(!b)return;const id=b.dataset.redo,c=cfg();S.log=S.log.filter(x=>x.id!==id);c.done=c.done.filter(x=>x.id!==id);delete S.st[id];delete S.pyq[id];delete S.rev?.[id];commitSave()});
 /* PYQs: only the chapters in your Plan */
 function pyqList(){const ids=S.plan.filter(i=>by[i]);
  return`<section><h2>PYQs for your Plan chapters</h2>${ids.map(i=>row(!!S.pyq[i]||(est(i)>0&&prog(i,'P').left<=EPS),'pyq|'+i,`<span class="${by[i].s}">${by[i].n}</span>`)).join('')||'<p>Add chapters in Plan to see them here.</p>'}</section>`}
@@ -664,7 +675,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-x],[data-
  if(el.dataset.sfa==='need'){setTarget(forecast(build()).need);commitSave()}
  if(el.dataset.sfa==='push'){if(c.off[d])delete c.off[d];else c.off[d]=1;commitSave()}},true);
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))setTimeout(commitSave,0)});
-const st=document.createElement('style');st.textContent='.sf-bars>div{margin-top:8px}.sf-ctl label{display:inline-block;margin:0 8px 6px 0}#view>.sf-bars:first-child small{color:#fff}.sf-more summary{cursor:pointer;font-weight:600;margin-top:12px}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='.row:has([data-redo]){flex-wrap:wrap}.sf-bars>div{margin-top:8px}.sf-ctl label{display:inline-block;margin:0 8px 6px 0}#view>.sf-bars:first-child small{color:#fff}.sf-more summary{cursor:pointer;font-weight:600;margin-top:12px}';document.head.appendChild(st);
 reflow();render();
 })();
 </script>
