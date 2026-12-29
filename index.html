@@ -607,7 +607,8 @@ function dayCard(date,list){const c=cfg(),done=date===today()?c.done.filter(x=>x
  return`<section><h2>${fmt(date)}${date===today()?' (today)':''}</h2><small>${c.off[date]?'Pushed to tomorrow.':clock(total)+' planned'}</small>${done.map(x=>item(x,date,1)).join('')}${list.map(x=>item(x,date,0)).join('')}</section>`}
 function bars(){const ids=chosen(),line=(k,l)=>{let a=0,b=0;ids.forEach(id=>{const p=prog(id,k);a+=p.done;b+=p.total});const pc=b?Math.round(a/b*100):0;return`<div><b>${l}</b> <small>${pc}%</small>${bar(pc)}</div>`};
  return`<section class="sf-bars"><h2>Progress</h2>${line('R','Revision')}${line('P','PYQs')}${line('L','Lectures')}</section>`}
-function outlook(f){const c=cfg();return`<section class="sf-ctl"><h2>Daily target and finish date</h2>
+function outlook(f){const c=cfg(),none=chosen().filter(i=>!est(i));return`<section class="sf-ctl"><h2>Daily target and finish date</h2>
+ ${none.length?`<p><b style="color:var(--M)">Not in your days yet, type their hours in the list below:</b> ${none.map(i=>by[i].n).join(', ')}</p>`:''}
  <p><label>Hours a day <input type="number" data-sfh min="1" max="18" step="0.5" value="${hrs()}" style="width:80px"></label> <label>Lecture speed <select data-sfs>${[1,1.25,1.5].map(v=>`<option value="${v}" ${v===c.spd?'selected':''}>${v}x</option>`).join('')}</select></label></p>
  <p><b>${clock(f.left)}</b> of work left. Lectures end <b>${fmt(f.lec)}</b>, PYQs and revision end <b>${fmt(f.end)}</b>.<br>Mocks on ${fmt(f.mock[0])} and ${fmt(f.mock[1])}, light revision ${fmt(f.mock[2])}.</p>
  ${f.mock[2]>=S.exam?`<p><b style="color:var(--M)">This runs into your exam date.</b> Raise your hours or remove chapters in Plan.</p>`:''}
@@ -631,7 +632,7 @@ render=function(){before();const d=today(),v=$('#view');
  v.insertAdjacentHTML('afterbegin',bars()+outlook(f)+dayCard(d,days[d]||[])+`<details class="sf-more"><summary>Coming days</summary>${later.map(k=>dayCard(k,days[k])).join('')}${f.mock.map((k,i)=>`<section><h2>${fmt(k)}</h2><p>${['Full mock test 1, then check every mistake','Full mock test 2, then check every mistake','Light revision and sleep early'][i]}</p></section>`).join('')}</details>`)};
 /* PYQs: only the chapters in your Plan */
 function pyqList(){const ids=S.plan.filter(i=>by[i]);
- return`<section><h2>PYQs for your Plan chapters</h2>${ids.map(i=>row(prog(i,'P').left<=EPS,'pyq|'+i,`<span class="${by[i].s}">${by[i].n}</span>`)).join('')||'<p>Add chapters in Plan to see them here.</p>'}</section>`}
+ return`<section><h2>PYQs for your Plan chapters</h2>${ids.map(i=>row(!!S.pyq[i]||(est(i)>0&&prog(i,'P').left<=EPS),'pyq|'+i,`<span class="${by[i].s}">${by[i].n}</span>`)).join('')||'<p>Add chapters in Plan to see them here.</p>'}</section>`}
 /* every day's to-do, under Exam */
 function examFlow(){const d=today(),days=build(),f=forecast(days),todos=S.todo[d]||[];
  return`<h2 style="margin:20px 0 0">Flow</h2>${dayCard(d,days[d]||[])}${todos.length?`<section><h2>My to-dos today</h2>${todos.map((t,i)=>row(t.done,'todo|'+i,esc(t.t))).join('')}</section>`:''}${Object.keys(days).filter(k=>k>d).sort().map(k=>dayCard(k,days[k])).join('')}${f.mock.map((k,i)=>`<section><h2>${fmt(k)}</h2><p>${['Full mock test 1','Full mock test 2','Light revision'][i]}</p></section>`).join('')}`}
